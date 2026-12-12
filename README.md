@@ -103,8 +103,17 @@ Open http://localhost:3000. It works with an empty `.env`: replies are then matc
 - **DOCTOR_NAME** and **CLINIC_NAME** (optional): shown in the doctor portal header and greeting, for example `Dr. Meera Iyer` and `Iyer Clinic, Varanasi`. The demo uses those two sample values.
 - **Telegram bot commands** from a registered chat: `/status`, `/report`, `/callnow`, `/bp 140/90`, `/sugar 120 fasting`, `/weight 64`. Unknown chats are ignored.
 
-## Deploying (e.g. Render free tier)
-Build `npm install`, start `npm start`, add the same variables. The free tier sleeps when idle and does not keep `data/db.json` across restarts, so open the page a few minutes before judging. Scheduled calls only fire while the server is awake.
+## Live demo and deploying
+**Live demo (Vercel):** https://hello-health-ten.vercel.app. Click **Try the demo** on the sign-in page. No PIN needed.
+
+The Vercel copy is a **demo only**, and it is serverless: there is no disk that lasts and no clock that keeps running. So there:
+- the six sample people, the three dashboards, the exercise player with voice, the About page and every safeguard work;
+- anything a visitor changes may be forgotten (use **Reset demo**), because each request can be answered by a different copy of the server;
+- reminder calls, Telegram and the daily scheduler are **off**. They need a server that stays up.
+
+For the real thing (calls, Telegram, real people's data) run `npm start` on a machine or a host with a persistent disk (Render, Railway, Fly) and set the keys in `.env`; use `ngrok http 3000` or the host's address for `BASE_URL`.
+
+To deploy your own copy to Vercel: import the repository (or run `npx vercel`), and leave the settings as they are (`vercel.json` already sets them). Add no keys to run the demo. Optional: `DEMO_SECRET` to sign sample sign-ins with your own secret.
 
 ## Limits (demo, not a medical product)
 - All visitors to a deployed link share the same data. Use the PINs to control who can see and change things.
