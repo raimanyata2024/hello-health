@@ -4,7 +4,7 @@
   "description": "Hello Health! A phone-call health companion for older people, with a family hub and a doctor portal.",
   "main": "index.js",
   "scripts": {
-    "test": "node --test --test-force-exit tests/",
+    "test": "node --test --test-force-exit \"tests/*.test.mjs\"",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
