@@ -5,3 +5,5 @@ data/
 .claude/
 .DS_Store
 *.log
+.vercel
+.env.local
