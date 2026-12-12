@@ -1,0 +1,149 @@
+// What an older person's own page can do. The secret link (their token) is the key.
+// They can add their own answers. They can never change medicines, reports or settings.
+import express from 'express';
+import { save, newId, callsOf } from '../lib/store.js';
+import { computeStats, elderView, dayKey } from '../lib/stats.js';
+import { explainLab } from '../lib/labGlossary.js';
+import { companionReply } from '../lib/claude.js';
+import { gameFor, ask as askGame, score as scoreGame, praise, needsPhaseA, recallWords } from '../lib/brain.js';
+import { QUESTIONS } from '../lib/memories.js';
+import { tidyMemory } from '../lib/claude.js';
+import { routineFor } from '../lib/exercises.js';
+import { notify } from '../lib/alerts.js';
+import { REGIONS, regionOf } from '../lib/pain.js';
+import { elderAuth, limit, text } from '../lib/auth.js';
+
+export const router = express.Router();
+
+router.get('/exercises', (req, res) => {
+  const level = req.query.level === 'standing' ? 'standing' : 'seated';
+  const lang = req.query.lang === 'en' ? 'en' : 'hi';
+  res.json(routineFor(level, lang));
+});
+
+router.get('/regions', (req, res) => res.json(REGIONS.map(({ id, hi, en }) => ({ id, hi, en }))));
+
+router.get('/elder/:id/home', elderAuth, (req, res) => {
+  const e = req.elder;
+  const calls = callsOf(e);
+  const s = computeStats(e, calls);
+  const note = e.notes[e.notes.length - 1] || null;
+  res.json({
+    name: e.name, lang: e.lang, level: e.level,
+    meds: e.meds.map((m) => ({ name: m.name, dose: m.dose, times: m.times, food: m.food, looks: m.looks, purpose: m.purpose })),
+    timeline: s.timeline,
+    streak: s.streak,
+    adherence: s.adherence,
+    view: elderView(e, s),
+    score: { body: s.score.body.score, mind: s.score.mind.score },
+    labs: e.labs.filter((l) => l.status === 'confirmed').sort((a, b) => a.date.localeCompare(b.date)).map(explainLab),
+    vitals: { bp: s.vitals.bp.slice(-14), sugar: s.vitals.sugar.slice(-14), ranges: e.ranges },
+    followups: s.followups,
+    instructions: e.instructions.filter((i) => i.status === 'active').slice(-5).map((i) => ({ id: i.id, text: i.text, at: i.at })),
+    note: note && { text: note.text, at: note.at },
+    exercise: s.exercise,
+    memories: e.memories.length,
+    today: dayKey(new Date()),
+    snap: s.snapshot,
+  });
+});
+
+// "How are you feeling?" with five big faces.
+router.post('/elder/:id/mood', elderAuth, limit(30), (req, res) => {
+  const e = req.elder;
+  const mood = Math.min(5, Math.max(1, Math.round(Number(req.body.mood)) || 3));
+  const sleep = ['good', 'poor'].includes(req.body.sleep) ? req.body.sleep : 'unknown';
+  e.moods.push({ id: newId(), at: new Date().toISOString(), date: dayKey(new Date()), mood, sleep, lonely: false, distress: false, source: 'app' });
+  save();
+  if (mood === 1) notify(e, `💛 Hello Health: ${e.name} marked feeling very low today. A call or visit would help.`, { severity: 'high', kind: 'mood' });
+  res.json({ ok: true });
+});
+
+router.post('/elder/:id/pain', elderAuth, limit(30), (req, res) => {
+  const e = req.elder;
+  const region = regionOf(req.body.region);
+  if (!region) return res.status(400).json({ error: 'Choose where it hurts' });
+  const level = Math.min(5, Math.max(1, Math.round(Number(req.body.level)) || 2));
+  e.pains.push({ id: newId(), at: new Date().toISOString(), region: region.id, level, source: 'app' });
+  save();
+  if (level >= 4) notify(e, `🩹 Hello Health: ${e.name} reported strong pain (${level} of 5) in the ${region.en.toLowerCase()}. Please check on them.`, { severity: 'high', kind: 'pain' });
+  res.json({ ok: true });
+});
+
+router.post('/elder/:id/exercise', elderAuth, limit(30), (req, res) => {
+  const e = req.elder;
+  const stopped = ['dizzy', 'pain', 'breathless', 'tired'].includes(req.body.stoppedReason) ? req.body.stoppedReason : '';
+  const minutes = Math.min(30, Math.max(0, Math.round(Number(req.body.minutes)) || 0));
+  e.exercise.push({ id: newId(), at: new Date().toISOString(), date: dayKey(new Date()), minutes, source: 'app', ...(stopped ? { stoppedReason: stopped } : {}) });
+  save();
+  if (stopped && stopped !== 'tired') {
+    const word = { dizzy: 'dizzy', pain: 'in pain', breathless: 'short of breath' }[stopped];
+    notify(e, `🏃 Hello Health: ${e.name} stopped today's exercise because they felt ${word}. Please check on them.`, { severity: 'high', kind: 'exercise' });
+  }
+  res.json({ ok: true });
+});
+
+router.post('/elder/:id/sos', elderAuth, limit(6), async (req, res) => {
+  const e = req.elder;
+  const lat = Number(req.body.lat);
+  const lon = Number(req.body.lon);
+  const where = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `\nLocation: https://maps.google.com/?q=${lat.toFixed(5)},${lon.toFixed(5)}` : '';
+  await notify(e, `🆘 URGENT: ${e.name} pressed the help button. Please call them now. If you cannot reach them, call 108.${where}`, { severity: 'urgent', kind: 'sos' });
+  res.json({ ok: true });
+});
+
+// ---- Saathi, a short warm chat ----
+const lastLow = new Map();
+router.post('/elder/:id/chat', elderAuth, limit(40), async (req, res) => {
+  const e = req.elder;
+  const input = text(req.body.text, 300);
+  if (!input) return res.status(400).json({ error: 'Say something first' });
+  const out = await companionReply(Array.isArray(req.body.history) ? req.body.history.slice(-6) : [], input, e.lang);
+  // Repeat alerts of the same kind are limited, but a more serious one is never held back by a milder one earlier.
+  const sev = out.selfHarm ? 'urgent' : out.distress ? 'high' : out.lonely ? 'normal' : null;
+  const gap = sev === 'urgent' ? 5 * 60_000 : 30 * 60_000;
+  if (sev && Date.now() - (lastLow.get(`${e.id}:${sev}`) || 0) > gap) {
+    lastLow.set(`${e.id}:${sev}`, Date.now());
+    const what = out.selfHarm ? 'said something that suggests they may harm themselves' : out.distress ? 'sounds very low' : 'said they feel lonely';
+    notify(e, `${out.selfHarm ? '🚨 URGENT' : '💛 Hello Health'}: while chatting, ${e.name} ${what}: "${input}". Please call them.`, { severity: sev, kind: 'mood' });
+  }
+  res.json({ reply: out.reply });
+});
+
+// ---- the daily word game (same scoring as in the call) ----
+router.get('/elder/:id/brain', elderAuth, (req, res) => {
+  const lang = req.elder.lang;
+  const game = gameFor(dayKey(new Date()));
+  res.json({ game: game.id, words: needsPhaseA(game) ? recallWords(game, lang) : null, question: askGame(game, lang, 'b').replace(/^(अब एक छोटा सा खेल। |Now a little game\. )/, '') });
+});
+
+router.post('/elder/:id/brain', elderAuth, limit(30), (req, res) => {
+  const e = req.elder;
+  const game = gameFor(dayKey(new Date()));
+  const s = scoreGame(game, text(req.body.text, 300), e.lang);
+  e.brain.push({ id: newId(), at: new Date().toISOString(), date: dayKey(new Date()), game: game.id, score: s.score, max: s.max, source: 'app' });
+  save();
+  res.json({ ...s, praise: praise(e.lang, s) });
+});
+
+// ---- memories ----
+router.get('/elder/:id/memory', elderAuth, (req, res) => {
+  const e = req.elder;
+  const done = new Set(e.memories.map((m) => m.qi));
+  const qi = QUESTIONS.findIndex((_, i) => !done.has(i));
+  res.json(qi === -1 ? { question: null } : { qi, question: QUESTIONS[qi][e.lang] });
+});
+
+router.post('/elder/:id/memory', elderAuth, limit(20), (req, res) => {
+  const e = req.elder;
+  const qi = Number(req.body.qi);
+  const answer = text(req.body.text, 600);
+  if (!QUESTIONS[qi] || !answer) return res.status(400).json({ error: 'Tell your story first' });
+  const entry = { id: newId(), at: new Date().toISOString(), qi, question: QUESTIONS[qi], answer, lang: e.lang, title: '', chapter: '' };
+  e.memories.push(entry);
+  save();
+  tidyMemory(QUESTIONS[qi][e.lang], answer, e.lang).then((out) => {
+    if (out) { entry.title = out.title; entry.chapter = out.chapter; save(); }
+  });
+  res.json({ ok: true });
+});

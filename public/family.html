@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family · Hello Health</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M16 24s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 23 14c0 5.500-7 10-7 10z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;750&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="role-family hh">
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="side" aria-label="Menu">
+    <div class="side-brand"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b13f"/><stop offset=".55" stop-color="#f08a2b"/><stop offset=".56" stop-color="#5ea36b"/><stop offset="1" stop-color="#3c8a58"/></linearGradient></defs><path d="M32 58S5 41 5 22a14 14 0 0 1 27-5 14 14 0 0 1 27 5c0 19-27 36-27 36z" fill="url(#hg)"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 41c1-8 5-10 10-10s9 2 10 10c-3 3-6 5-10 8-4-3-7-5-10-8z" fill="#fff"/></svg><div><b>Hello Health!</b></div></div>
+    <nav>
+      <button class="nav" data-tab="overview"><i data-i="layout"></i>Family Dashboard</button>
+      <div class="side-label">Loved one · तन</div>
+      <button class="nav" data-tab="medicines"><i data-i="pill"></i>Medicines</button>
+      <button class="nav" data-tab="vitals"><i data-i="pulse"></i>BP, sugar, weight</button>
+      <button class="nav" data-tab="reports"><i data-i="flask"></i>Lab reports <span class="count" id="pendingBadge" hidden></span></button>
+      <button class="nav" data-tab="exercise"><i data-i="walk"></i>Exercise</button>
+      <div class="side-label">Mind · मन</div>
+      <button class="nav" data-tab="mind"><i data-i="smile"></i>Mood and mind</button>
+      <button class="nav" data-tab="memories"><i data-i="book"></i>Memory book</button>
+      <div class="side-label">Care</div>
+      <button class="nav" data-tab="plan"><i data-i="sliders"></i>Care plan</button>
+      <button class="nav" data-tab="call"><i data-i="phone"></i>Try a call</button>
+      <button class="nav" data-tab="history"><i data-i="bell"></i>Alerts <span class="count" id="alertBadge" hidden></span></button>
+    </nav>
+    <div class="hh-foot"><span>Stay Connected with Care</span><span class="heart">♥</span></div>
+    <div class="side-foot">
+      <div class="who"><span class="avatar">F</span><div>Family<small>Signed in</small></div></div>
+      <a class="btn ghost sm" href="about.html" target="_blank" rel="noopener" style="background:transparent;color:#cfdde9;border-color:rgba(255,255,255,.25);margin-bottom:8px;justify-content:center">About, safety and privacy</a>
+      <button class="btn ghost sm" id="signout" style="background:transparent;color:#cfdde9;border-color:rgba(255,255,255,.25)"><i data-i="logout" data-s="16"></i>Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost sm menu" id="menuBtn" aria-label="Open menu"><i data-i="menu"></i></button>
+      <label class="person"><span class="avatar" id="selAvatar">K</span><span class="sr">Choose person</span><select id="elderSel"></select></label>
+      <button class="btn ghost sm" id="addPerson"><i data-i="plus" data-s="16"></i>Add person</button>
+      <span class="grow"></span>
+      <span id="badges" class="btn-row" style="gap:6px"></span>
+    </header>
+
+    <main class="page" id="main">
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="tab">
+        <div class="page-head"><div><h1>Family Dashboard</h1><p>Be there, even from afar.</p></div>
+          <div class="btn-row"><button id="report" class="btn soft"><i data-i="send" data-s="16"></i>Send weekly report</button></div></div>
+        <p id="reportMsg" class="status" role="status"></p>
+        <div class="stack">
+          <div id="hhAlert"></div>
+          <div class="fd-hero" id="fdHero"></div>
+          <div class="fd-row2">
+            <div class="hh-panel" id="fdDoses"></div>
+            <div class="hh-panel" id="fdRings"></div>
+          </div>
+          <div class="hh-panel" id="fdWeek"></div>
+          <div class="fd-row3">
+            <div class="hh-panel" id="fdVitals"></div>
+            <div class="hh-panel" id="fdReport"></div>
+            <div class="hh-panel" id="fdCare"></div>
+          </div>
+          <div class="hh-panel" id="fdFlags"></div>
+          <div class="hh-panel" id="fdDoc"></div>
+          <div class="fd-row2">
+            <div class="hh-panel" id="fdFeed"></div>
+            <div class="hh-panel" id="fdAlerts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEDICINES -->
+      <section id="tab-medicines" class="tab">
+        <div class="page-head"><div><h1>Medicines</h1><p>What they take, what it is for, and how much is left. Change the schedule in the Care plan.</p></div>
+          <div class="btn-row"><button class="btn" data-go="plan"><i data-i="camera" data-s="16"></i>Add from a prescription photo</button></div></div>
+        <div class="stack">
+          <div id="dupes" class="notice-list"></div>
+          <div class="cols">
+            <div class="c7 card"><div class="card-head"><h2><i data-i="pill"></i>Current medicines</h2></div><div id="medList"></div></div>
+            <div class="c5 stack">
+              <div class="card"><div class="card-head"><h2><i data-i="calendar"></i>Stock left</h2><p>Add “days of medicine” in the schedule to get refill warnings.</p></div><div id="stock" class="list"></div></div>
+              <div class="card"><div class="card-head"><h2><i data-i="alert"></i>Side effects and pain</h2></div><div id="effects" class="list"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VITALS -->
+      <section id="tab-vitals" class="tab">
+        <div class="page-head"><div><h1>BP, sugar and weight</h1><p>Entered by the family or the doctor. Dashed lines are the limits the doctor set; red dots are outside them.</p></div></div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2><i data-i="plus"></i>Add a reading</h2></div>
+            <form id="vform" class="form-row">
+              <label class="field" style="max-width:200px"><span>Reading</span><select id="vkind"><option value="bp">Blood pressure</option><option value="sugar">Sugar</option><option value="weight">Weight</option></select></label>
+              <span id="vbp" class="form-row" style="flex:2"><label class="field"><span>Top number</span><input id="vsys" type="number" inputmode="numeric" placeholder="e.g. 130"></label><label class="field"><span>Bottom number</span><input id="vdia" type="number" inputmode="numeric" placeholder="e.g. 85"></label></span>
+              <label class="field" id="vval" hidden><span id="vvalLabel">Value</span><input id="vvalue" type="number" step="0.1" inputmode="decimal"></label>
+              <label class="field" id="vwhenWrap" hidden style="max-width:190px"><span>When</span><select id="vwhen"><option value="fasting">Fasting</option><option value="after_food">After food</option><option value="random">Any time</option></select></label>
+              <button class="btn">Add reading</button>
+            </form>
+            <p id="vmsg" class="status" role="status"></p>
+          </div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="pulse"></i>Blood pressure</h2></div><div id="bpChart"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="activity"></i>Sugar</h2></div><div id="sugarChart"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="heart"></i>Weight</h2></div><div id="weightChart"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="clock"></i>Latest readings</h2></div><div id="vlist" class="list"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAB REPORTS -->
+      <section id="tab-reports" class="tab">
+        <div class="page-head"><div><h1>Lab reports</h1><p>The doctor checks every number before it appears. Bars show where each value sits against the usual range, with a plain meaning.</p></div>
+          <div class="btn-row"><label class="btn" for="labPhoto"><i data-i="camera" data-s="16"></i>Upload a report photo</label><input type="file" id="labPhoto" accept="image/jpeg,image/png,image/webp" hidden></div></div>
+        <p id="labMsg" class="status" role="status"></p>
+        <div class="stack"><div id="pendingBox" class="notice-list"></div><div class="card"><div id="labsBox"></div></div></div>
+      </section>
+
+      <!-- EXERCISE -->
+      <section id="tab-exercise" class="tab">
+        <div class="page-head"><div><h1>Daily 10-minute exercise</h1><p>A gentle routine on the patient's own screen, seated or holding a chair. The call also asks about it every day.</p></div>
+          <div class="btn-row"><a class="btn" id="elderApp2" href="#" target="_blank" rel="noopener"><i data-i="walk" data-s="16"></i>Open the routine</a></div></div>
+        <div class="cols">
+          <div class="c7 card"><div class="card-head"><h2><i data-i="activity"></i>Minutes per day, last 7 days</h2></div><div id="exChart" class="chart short" role="img" aria-label="Exercise minutes per day"></div><p class="hint" id="exSub" style="margin-top:14px"></p></div>
+          <div class="c5 card"><div class="card-head"><h2><i data-i="info"></i>About the routine</h2></div><p class="hint">About 8 moves of 60 to 90 seconds with an animated figure, spoken steps, Pause and Next. A different mix each weekday. If they feel dizzy, in pain or short of breath they tap Stop and you are told straight away.</p></div>
+        </div>
+      </section>
+
+      <!-- MIND -->
+      <section id="tab-mind" class="tab">
+        <div class="page-head"><div><h1>Mood and mind</h1><p>A daily check-in, a one-minute word game, and a gentle watch for change from their own usual way of talking. None of this is a diagnosis.</p></div></div>
+        <div class="cols">
+          <div class="c6 card"><div class="card-head"><h2><i data-i="smile"></i>Mood and sleep, this week</h2></div><div id="moodChart" class="moodrow"></div><p class="hint" id="moodSub" style="margin-top:14px"></p></div>
+          <div class="c6 card"><div class="card-head"><h2><i data-i="bulb"></i>Daily word game</h2><p>Exercise for the mind. Scores show the trend.</p></div><div id="brainChart" class="chart short" role="img" aria-label="Word game scores"></div></div>
+          <div class="c12 card" style="grid-column: span 12"><div class="card-head"><h2><i data-i="chat"></i>Conversation watch</h2></div><div id="voiceBox"></div></div>
+        </div>
+      </section>
+
+      <!-- MEMORIES -->
+      <section id="tab-memories" class="tab">
+        <div class="page-head"><div><h1>Memory book · यादें</h1><p>Every other day the call asks one gentle question about their life. Their answers become chapters to keep.</p></div>
+          <div class="btn-row"><a id="bookLink" class="btn" href="#" target="_blank" rel="noopener"><i data-i="printer" data-s="16"></i>Open printable book</a></div></div>
+        <div class="card"><div id="memBox"></div></div>
+      </section>
+
+      <!-- CARE PLAN -->
+      <section id="tab-plan" class="tab">
+        <div class="page-head"><div><h1>Care plan</h1><p>Everything the family sets up for this person.</p></div></div>
+        <div class="cols">
+          <div class="c6 stack">
+            <div class="card">
+              <div class="card-head"><h2><i data-i="user"></i>About the person</h2></div>
+              <div class="form-grid">
+                <label class="field"><span>Name</span><input id="pname" maxlength="40"></label>
+                <label class="field"><span>Age</span><input id="age" type="number" min="1" max="120"></label>
+                <label class="field"><span>Language for calls</span><select id="lang"><option value="hi">हिन्दी (Hindi)</option><option value="en">English</option></select></label>
+                <label class="field"><span>Town (for heat and cold warnings)</span><select id="town"></select></label>
+                <label class="field"><span>Exercise level</span><select id="level"><option value="seated">Seated only</option><option value="standing">Standing, holding a chair</option></select></label>
+                <label class="field"><span>Blood group</span><input id="blood" maxlength="6"></label>
+                <label class="field"><span>Allergies</span><input id="allergy" maxlength="120"></label>
+                <label class="field"><span>Health conditions</span><input id="cond" maxlength="160"></label>
+                <label class="field"><span>Phone for reminder calls</span><input id="phone" placeholder="+91…"></label>
+              </div>
+              <div class="btn-row" style="margin-top:16px"><button id="saveProfile" class="btn">Save details</button><span id="profMsg" class="status" role="status"></span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><i data-i="users"></i>Care circle</h2><p>Family hears about everything. The doctor and neighbour (with a Telegram chat id) also hear about urgent things. “On card” puts the number on the emergency card.</p></div>
+              <div id="contacts"></div>
+              <div class="btn-row"><button id="addContact" class="btn ghost sm"><i data-i="plus" data-s="16"></i>Add person</button></div>
+              <p class="hint" style="margin-top:10px">Press “Save details” on the left after changing the circle.</p>
+            </div>
+          </div>
+          <div class="c6 stack">
+            <div class="card">
+              <div class="card-head"><h2><i data-i="camera"></i>Prescription and schedule</h2><p>Upload a photo, check every line against the paper, then save. Only the doctor can write what a medicine is for.</p></div>
+              <label class="btn soft" for="photo"><i data-i="camera" data-s="16"></i>Upload a prescription photo</label>
+              <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+              <p id="parseMsg" class="status" role="status"></p>
+              <div id="parseDupes" class="notice-list" style="margin:10px 0"></div>
+              <div id="meds" style="margin-top:14px"></div>
+              <div class="btn-row"><button id="addMed" class="btn ghost sm"><i data-i="plus" data-s="16"></i>Add medicine</button><button id="save" class="btn">Confirm and save schedule</button></div>
+              <p id="saveMsg" class="status" role="status"></p>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><i data-i="calendar"></i>Appointments and questions for the doctor</h2></div>
+              <h3 style="margin-top:0">Ask the doctor for an appointment</h3>
+              <form id="reqForm" class="form-row"><label class="field"><span>What for</span><input id="reqWhat" placeholder="Knee pain, BP review…" maxlength="60"></label><label class="field" style="max-width:170px"><span>Date you prefer</span><input id="reqDate" type="date"></label><label class="field"><span>Note (optional)</span><input id="reqNote" maxlength="200" placeholder="Mornings are easier"></label><button class="btn">Send request</button></form>
+              <p id="reqMsg" class="status" role="status"></p>
+              <h3>Add a check-up you booked yourself</h3>
+              <form id="fuForm" class="form-row"><label class="field"><span>Check-up or test</span><input id="fuWhat" placeholder="HbA1c test, eye check-up…" maxlength="60"></label><label class="field" style="max-width:170px"><span>Date</span><input id="fuDate" type="date"></label><button class="btn">Add</button></form>
+              <div id="fuList" class="list" style="margin-top:12px"></div>
+              <h3>Questions for the doctor</h3>
+              <form id="qForm" class="form-row"><label class="field"><span>Your question</span><input id="qText" placeholder="Why does the knee hurt in the morning?" maxlength="160"></label><button class="btn">Add</button></form>
+              <div id="qList" class="list" style="margin-top:12px"></div>
+              <p id="planMsg" class="status" role="status"></p>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><i data-i="chat"></i>Messages with the doctor</h2><p>The doctor sees these in their own portal. Their answers show here and on your Telegram.</p></div>
+              <div id="fmThread" class="msgs"></div>
+              <form id="fmForm" class="stack tight" style="margin-top:14px"><label class="field"><span class="sr">Message</span><textarea id="fmText" rows="3" maxlength="300" placeholder="Write to the doctor in a few words"></textarea></label>
+                <div class="btn-row"><button class="btn"><i data-i="send" data-s="16"></i>Send to the doctor</button><span id="fmMsg" class="status" role="status"></span></div></form>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><i data-i="key"></i>Their sign-in and emergency card</h2></div>
+              <div class="form-grid">
+                <div class="field"><span>Their 4-digit sign-in code</span><div style="font-size:30px;font-weight:700;letter-spacing:.3em" id="elderCode">····</div><p class="hint">They enter this under “I am the patient” on the sign-in page.</p></div>
+                <label class="field"><span>Or a private link for their phone</span><input id="elderLink" readonly></label>
+              </div>
+              <div class="btn-row" style="margin-top:14px"><a id="cardLink" class="btn ghost" href="#" target="_blank" rel="noopener"><i data-i="qr" data-s="16"></i>Printable emergency card</a></div>
+            </div>
+            <div class="card" id="dataCard">
+              <div class="card-head"><h2><i data-i="shield"></i>Consent and your data</h2><p>Their data is theirs. You can see it, keep a copy, or erase it at any time.</p></div>
+              <label class="check"><input type="checkbox" id="consentBox"><span>The person (or whoever looks after them) has agreed to reminder calls, to an AI listening to the call to understand the answers, and to sharing it with the family and the doctor.</span></label>
+              <p id="consentInfo" class="hint"></p>
+              <div class="btn-row" style="margin:12px 0">
+                <button id="dlData" class="btn ghost sm"><i data-i="download" data-s="16"></i>Download all their data</button>
+                <button id="purgeTx" class="btn ghost sm"><i data-i="x" data-s="16"></i>Delete call text now</button>
+                <button id="delPerson" class="btn danger sm"><i data-i="trash" data-s="16"></i>Erase this person and all their data</button>
+              </div>
+              <p id="dataMsg" class="status" role="status"></p>
+              <h3>Who did what</h3>
+              <div id="activityList" class="list"></div>
+              <p class="hint" id="retentionNote"></p>
+              <h3>How is Hello Health working for you?</h3>
+              <div id="fbHost"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRY A CALL -->
+      <section id="tab-call" class="tab">
+        <div class="page-head"><div><h1>Try a call</h1><p>Talk in the browser with no phone, or ring a real phone. The call covers medicine, how they feel, exercise, a word game and sometimes a memory question.</p></div></div>
+        <div class="cols">
+          <div class="c7 card">
+            <div class="card-head"><h2><i data-i="chat"></i>Talk in the browser</h2><p>Use Chrome and allow the microphone, or tap an answer.</p></div>
+            <button id="talk" class="btn lg"><i data-i="mic"></i>Start a call</button>
+            <div id="chat" class="chat" aria-live="polite"></div>
+            <div id="quick" class="quick" hidden></div>
+            <form id="typed" class="form-row" hidden>
+              <label class="field"><span class="sr">Your answer</span><input id="answer" placeholder="Type or speak your answer" autocomplete="off"></label>
+              <button class="btn">Send</button><button type="button" id="mic" class="btn ghost">Speak</button>
+            </form>
+          </div>
+          <div class="c5 stack">
+            <div class="card"><div class="card-head"><h2><i data-i="phone"></i>Call a real phone</h2><p>Rings the saved number now. They can speak, or press 1 for yes and 2 for no.</p></div>
+              <button id="callNow" class="btn lg"><i data-i="phone"></i>Call now</button><p id="callMsg" class="status" role="status"></p><p class="hint">Trial accounts only reach phones verified in Twilio.</p></div>
+            <div class="card"><div class="card-head"><h2><i data-i="sun"></i>Heat-wave demo</h2><p>The call warns about very hot or cold days from the town's forecast. To show it on any day:</p></div>
+              <div class="btn-row"><button id="heatOn" class="btn ghost sm">Pretend it is a heat wave</button><button id="heatOff" class="btn ghost sm">Use the real forecast</button></div><p id="heatMsg" class="status" role="status"></p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section id="tab-history" class="tab">
+        <div class="page-head"><div><h1>Activity</h1><p>Every call, with what was said and how it was understood.</p></div>
+          <div class="btn-row"><button id="loadDemo" class="btn soft sm">Add sample data</button><button id="clearDemo" class="btn ghost sm">Remove sample data</button></div></div>
+        <p id="histNote" class="status" role="status">Sample data adds 30 days of calls, readings, reports and six more people. It is labelled “sample” and can be removed.</p>
+        <div class="card"><div id="log"></div></div>
+      </section>
+
+      <p class="footer">Hello Health is a reminder and wellbeing tool, not a medical device. It never diagnoses or gives medical advice. Always ask the doctor.</p>
+    </main>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="reports.js"></script>
+<script src="dash.js"></script>
+<script src="family.js"></script>
+</body>
+</html>

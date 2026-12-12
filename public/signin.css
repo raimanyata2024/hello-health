@@ -1,0 +1,109 @@
+/* Sign-in page: a warm scene with the couple, green hills at the bottom, the demo above the sign-in. */
+:root { --ink: #1b2a4e; --ink-2: #46506a; --muted: #7a8398; --line: #f1e4d4; --serif: 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif; --head: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body.signin-page { margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--head); background: linear-gradient(150deg, #fff7ec 0%, #fdeedd 55%, #fbe5cf 100%); }
+.page2 { position: relative; overflow: hidden; min-height: 100vh; }
+.sg-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(200px, 27vh, 300px); pointer-events: none; z-index: 2; }
+.sg { position: relative; max-width: 1340px; margin: 0 auto; min-height: 100vh; padding: 30px 44px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 450px; grid-template-rows: 1fr; gap: 24px; align-items: start; }
+.sg-lang { position: absolute; top: 28px; right: 44px; display: inline-flex; background: rgba(255, 255, 255, .85); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: 0 4px 14px rgba(140, 95, 40, .08); z-index: 4; }
+.sg-lang button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font: 600 15px/1 var(--head); color: var(--ink-2); cursor: pointer; }
+.sg-lang button[aria-pressed=true] { background: #f1ebe3; color: var(--ink); }
+
+/* left: words and the couple */
+.sg-hero { position: relative; align-self: stretch; display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 0; align-items: stretch; }
+.sg-text { position: relative; z-index: 4; padding-top: 6px; align-self: start; }
+.sg-brand { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
+.sg-brand svg { flex: none; }
+.sg-brand h2 { margin: 0; font: 800 48px/1 var(--serif); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.sg-brand small { display: block; margin-top: 8px; font-size: 20px; color: var(--ink); font-weight: 500; }
+.sg-hero h1 { margin: 0 0 18px; font: 800 52px/1.12 var(--serif); letter-spacing: -.01em; max-width: 380px; }
+.sg-hero .lede { margin: 0 0 26px; font-size: 21px; line-height: 1.4; color: var(--ink); max-width: 340px; }
+.sg-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 15px; }
+.sg-checks li { display: flex; align-items: center; gap: 12px; font-size: 17px; color: var(--ink); white-space: nowrap; }
+.sg-checks .ck { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #2f9560; color: #fff; display: grid; place-items: center; }
+.sg-couple { display: block; width: 118%; max-width: 520px; height: auto; justify-self: end; align-self: start; margin: 0 -18px 0 0; position: relative; z-index: 3; pointer-events: none; clip-path: inset(0 0 0 10.4%); -webkit-mask-image: linear-gradient(to right, transparent 10.4%, #000 22%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%, #000 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 10.4%, #000 22%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%, #000 100%); mask-composite: intersect; }
+
+/* right: the card, demo first and sign-in below */
+.sg-card { position: relative; z-index: 4; margin-top: 70px; background: #fbe6cf; border: 1px solid #f1cfa9; border-radius: 30px; padding: 30px 30px 26px; box-shadow: 0 22px 54px rgba(150, 90, 30, .22); }
+.sg-title { margin: 6px 0 4px; font: 700 34px/1.1 var(--head); color: var(--ink); }
+.sg-sub { margin: 0 0 18px; font-size: 16px; color: var(--ink-2); }
+.sg-roles { display: grid; gap: 14px; }
+.sg-role { --rc: #f2a03d; display: grid; grid-template-columns: 52px 1fr auto; gap: 16px; align-items: center; text-align: left; width: 100%; padding: 16px 20px; border-radius: 16px; cursor: pointer; font: inherit; color: var(--ink); background: color-mix(in srgb, var(--rc) 11%, white); border: 1.5px solid color-mix(in srgb, var(--rc) 38%, white); transition: transform .12s, box-shadow .12s; }
+.sg-role:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(140, 95, 40, .1); }
+.sg-role[aria-pressed=true] { border-color: var(--rc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 22%, transparent); }
+.sg-role .ic1 { display: grid; place-items: center; }
+.sg-role b { display: block; font: 600 20px/1.2 var(--head); }
+.sg-role small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
+.sg-role .go { color: var(--rc); display: inline-flex; }
+.ico { display: inline-flex; vertical-align: middle; flex: none; }
+.sg-form { margin-top: 16px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; display: grid; gap: 10px; }
+.sg-form[hidden], .sg-demo[hidden], .sg-or[hidden], .sg-resume[hidden], #createNote[hidden] { display: none; }
+.sg-form h3 { margin: 0; font: 600 16px var(--head); }
+.sg-form input { width: 100%; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 19px; letter-spacing: .2em; text-align: center; background: #fffdfa; }
+.sg-form input:focus { outline: none; border-color: #f2a03d; box-shadow: 0 0 0 3px rgba(242, 160, 61, .2); }
+.sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; border-radius: 999px; border: 0; cursor: pointer; font: 600 16px var(--head); color: #fff; background: linear-gradient(135deg, #f2a03d, #e8862a); box-shadow: 0 6px 16px rgba(232, 134, 42, .28); }
+.sg-btn:disabled { opacity: .6; cursor: default; }
+.sg-btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid #ece0d0; box-shadow: none; width: 72%; display: flex; margin: 0 auto; }
+.sg-or { display: flex; align-items: center; gap: 14px; color: #7d5f3f; margin: 18px 0; font-size: 14.5px; }
+.sg-or::before, .sg-or::after { content: ''; flex: 1; border-top: 1px solid #e3c39b; }
+.sg-demo { padding: 15px; background: #f4c99a; border: 1.5px solid #e6a96c; border-radius: 18px; display: grid; gap: 10px; }
+.sg-demo header { display: flex; gap: 10px; align-items: center; }
+.sg-demo .pill { background: #c8641f; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: .05em; }
+.sg-demo header b { font-size: 15px; }
+.sg-demo p { margin: 0; font-size: 12.5px; color: #5a3a1c; }
+.sg-demo .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sg-demo button.d { display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: 14px; border: 1.5px solid #fff; background: #fff; cursor: pointer; font: 600 14px var(--head); color: var(--ink); }
+.sg-demo button.d small { font-weight: 500; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.25; }
+.sg-demo button.d:hover { border-color: var(--rc); }
+.sg-demo button.d:disabled { opacity: .6; }
+.sg-status { margin: 0; min-height: 0; font-size: 13px; color: #b42318; }
+.sg-status:empty { display: none; }
+.sg-resume { margin-top: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; background: #eaf3ff; border-radius: 14px; font-size: 14px; }
+.sg-foot { margin: 18px 0 0; font-size: 12px; color: #7d5f3f; text-align: center; }
+.demo-box { font-size: 12.5px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+
+@media (max-width: 1100px) {
+  .sg { grid-template-columns: minmax(0, 1fr) 410px; padding: 26px 28px 110px; }
+  .sg-brand h2 { font-size: 44px; }
+  .sg-hero h1 { font-size: 42px; }
+  .sg-hero { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .sg { grid-template-columns: 1fr; padding: 74px 18px 130px; gap: 6px; }
+  .sg-lang { top: 18px; right: 18px; }
+  .sg-hero { min-height: 0; }
+  .sg-text { max-width: none; }
+  .sg-brand { margin-bottom: 22px; gap: 12px; }
+  .sg-brand svg { width: 62px; height: 58px; }
+  .sg-brand h2 { font-size: 36px; }
+  .sg-brand small { font-size: 16px; }
+  .sg-hero h1 { font-size: 34px; max-width: none; }
+  .sg-hero .lede { font-size: 18px; max-width: none; }
+  .sg-checks li { white-space: normal; font-size: 16px; }
+  .sg-hero { display: block; }
+  .sg-couple { display: block; width: min(400px, 100%); max-width: none; margin: 14px auto 0; transform: translateX(-5.2%); }
+  .sg-card { margin-top: 10px; padding: 24px 18px; border-radius: 24px; }
+  .sg-demo .row { grid-template-columns: 1fr; }
+  .sg-demo button.d { grid-template-columns: auto 1fr; justify-items: start; text-align: left; gap: 2px 12px; align-items: center; }
+  .sg-demo button.d small { grid-column: 2; text-align: left; }
+  .sg-btn.ghost { width: 100%; }
+}
+
+/* a tighter card, so the whole sign-in fits one screen like the picture */
+@media (min-width: 901px) {
+  .sg-card { margin-top: 56px; padding: 22px 26px 18px; }
+  .sg-demo { padding: 12px; gap: 8px; }
+  .sg-demo p { display: none; }
+  .sg-demo button.d { padding: 9px 6px; }
+  .sg-title { font-size: 30px; margin: 2px 0 2px; }
+  .sg-sub { margin-bottom: 12px; font-size: 15px; }
+  .sg-roles { gap: 10px; }
+  .sg-role { padding: 11px 18px; grid-template-columns: 46px 1fr auto; }
+  .sg-role .ic1 svg { width: 40px; height: 40px; }
+  .sg-or { margin: 12px 0; }
+  .sg-btn { min-height: 44px; }
+  .sg-foot { margin-top: 12px; }
+}
+
+.sg-about { color: #7d5f3f; font-weight: 600; text-decoration: underline; }
+.sg-about:focus-visible { outline: 3px solid #3b6fd0; border-radius: 4px; }

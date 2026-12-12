@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About, safety and cost · Hello Health!</title>
+<meta name="description" content="What Hello Health does, what is real and what is simulated, how it stays safe, how it protects data, and what it costs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="about.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="logo" aria-hidden="true">♥</span> Hello Health!</a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a><a href="#real">Real vs simulated</a><a href="#safety">Safety</a><a href="#privacy">Privacy</a><a href="#cost">Cost</a><a href="#limits">Limits</a><a class="cta" href="/">Open the app</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow">तन और मन का साथी · Better care at every age</p>
+    <h1>A caring phone call that keeps an older person, their family and their doctor on the same page.</h1>
+    <p class="lead">No smartphone, no typing, no English needed. The elder only talks. The family and the doctor see what happened.</p>
+    <div class="status" id="liveStatus" aria-live="polite"><span class="pill">Checking this server…</span></div>
+  </section>
+
+  <section id="problem">
+    <h2>The problem</h2>
+    <div class="grid3">
+      <div class="stat"><b>149 million</b><span>people in India were 60 or older in 2022 (10.5% of the population).</span></div>
+      <div class="stat"><b>347 million</b><span>are projected by 2050, about 20.8% of the population.</span></div>
+      <div class="stat"><b>Weeks</b><span>pass between doctor visits. Missed tablets, low mood and loneliness go unseen in between.</span></div>
+    </div>
+    <p class="src">Population figures: UNFPA and IIPS, <em>India Ageing Report 2023</em>. The third point is the gap this project targets, not a statistic.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="grid3">
+      <article class="step"><span class="n">1</span><h3>The elder gets a call</h3><p>At each medicine time a gentle call, in Hindi or English, asks if the tablet was taken, how they feel, how they slept. Once a day: a short chair exercise led by an animated person, a word game, a memory question.</p></article>
+      <article class="step"><span class="n">2</span><h3>The family sees everything</h3><p>Missed calls, doses skipped, daily mood, medicines and doses, side effects, lab reports in plain words, and what the doctor said. Urgent words raise an alert at once.</p></article>
+      <article class="step"><span class="n">3</span><h3>The doctor sees the weeks in between</h3><p>One dashboard for every patient: mood, daily medicines, dosage, side effects, readings and what the family wrote. Short summaries and flags, not transcripts.</p></article>
+    </div>
+  </section>
+
+  <section id="real">
+    <h2>What is real, and what is simulated</h2>
+    <p>We say this up front so nothing here is mistaken for more than it is.</p>
+    <div class="two">
+      <div class="box good"><h3>Real</h3><ul>
+        <li>Phone calls placed through Twilio, with speech recognition and a Hindi neural voice.</li>
+        <li>Reading a prescription or lab-report photo with AI, as a <b>draft</b> that a person must confirm.</li>
+        <li>The family, doctor and elder views, all reading one record.</li>
+        <li>Alerts, retries when a call is missed, encrypted storage, consent, export and erase.</li>
+      </ul></div>
+      <div class="box warn"><h3>Simulated</h3><ul>
+        <li>The six sample people and their 30-day histories are invented, so a judge can explore without a real person.</li>
+        <li>In the demo, phone calls and messages are switched off: nothing reaches a real person.</li>
+        <li>The telephone account is a trial account, which can only call numbers verified in advance.</li>
+        <li>No clinical study has been run yet. See <a href="#limits">Limits</a>.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <h2>Safety by design</h2>
+    <p>Hello Health is a reminder and awareness tool. It does not diagnose and it is not a medical device. Each risk below has a named safeguard in the code and a test that runs with <code>npm test</code>.</p>
+    <div class="table" role="table" aria-label="Risks and safeguards">
+      <div class="tr th" role="row"><span role="columnheader">Risk</span><span role="columnheader">Safeguard</span></div>
+      <div class="tr" role="row"><span role="cell">The AI gives medical advice</span><span role="cell">The phone script is fixed text. Only the friendly chat is generated, it is told never to name medicines or doses, and a second filter throws away any reply that sounds like advice.</span></div>
+      <div class="tr" role="row"><span role="cell">An emergency is missed</span><span role="cell">Words for chest pain, breathlessness, a fall, fainting, bleeding and stroke signs (English, Hindi, Hinglish) raise an urgent alert even if the AI is offline. They lean towards a false alarm over a miss.</span></div>
+      <div class="tr" role="row"><span role="cell">Someone speaks of self-harm</span><span role="cell">Detected in all three languages; the family is alerted at once and the elder is given the free Tele-MANAS number, 14416.</span></div>
+      <div class="tr" role="row"><span role="cell">AI misreads a prescription or report</span><span role="cell">Only a draft. Nothing is scheduled or shown as fact until a person checks every line. A lab report stays “waiting for the doctor” until a doctor confirms it.</span></div>
+      <div class="tr" role="row"><span role="cell">The elder does not answer</span><span role="cell">The call is retried, then the family is told. A missed dose is never silently dropped.</span></div>
+      <div class="tr" role="row"><span role="cell">Family changes a medicine by mistake</span><span role="cell">Every change is logged with who and when, and only a doctor can write what a medicine is for.</span></div>
+      <div class="tr" role="row"><span role="cell">A false sense of safety</span><span role="cell">The weekly report says “a reminder summary, not medical advice”, and conversation-change flags say “not a diagnosis”.</span></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy and consent</h2>
+    <ul class="ticks">
+      <li><b>Consent first.</b> Real reminder calls to a person do not start until the family records that the person has agreed.</li>
+      <li><b>Encrypted at rest.</b> The record and scanned reports are stored with AES-256-GCM when a key is set. <span id="encNote"></span></li>
+      <li><b>Their data is theirs.</b> The family can download everything, delete the word-for-word call text, or erase the person completely, including scans.</li>
+      <li><b>Short memory.</b> Call text is deleted automatically after <span id="retNote">90</span> days; summaries and charts stay.</li>
+      <li><b>Who did what.</b> An activity list shows each change by role and device, never the content.</li>
+      <li><b>Sign-in is guarded.</b> Wrong PINs lock the address for 15 minutes. Pages send strict browser protections and load scripts only from this site.</li>
+      <li><b>Who else sees the words.</b> The phone company (Twilio) carries the call and turns speech into text; an AI service (Anthropic or Google Gemini, whichever is set up) reads the text of answers. Each has its own privacy terms.</li>
+    </ul>
+  </section>
+
+  <section id="cost">
+    <h2>What it costs per person</h2>
+    <p>Phone minutes are the main cost. Change the numbers to match your plan; the defaults are published list prices.</p>
+    <div class="calc">
+      <div class="inputs">
+        <label>Calls per day <output id="oCalls"></output><input id="iCalls" type="range" min="1" max="4" step="1" value="2"></label>
+        <label>Minutes per call <output id="oMin"></output><input id="iMin" type="range" min="1" max="6" step="0.5" value="2.5"></label>
+        <label>India mobile rate, US$ per minute <input id="iRate" type="number" step="0.001" value="0.0496"></label>
+        <label>Speech recognition, US$ per minute <input id="iAsr" type="number" step="0.001" value="0.07"></label>
+        <label>Rupees per US$ <input id="iFx" type="number" step="0.5" value="85"></label>
+        <label class="check"><input id="iKeys" type="checkbox"> Keypad answers only (no speech recognition)</label>
+        <label class="check"><input id="iBulk" type="checkbox"> Use an Indian telephony provider at ₹0.50 per minute</label>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="big"><span id="rInr">₹0</span><small> per person per month</small></p>
+        <p class="sub" id="rUsd"></p>
+        <p class="sub" id="rFam"></p>
+      </div>
+    </div>
+    <p class="src">Rates checked December 2026: Twilio India mobile US$0.0496 a minute, speech recognition US$0.07 a minute, Polly neural voice US$0.0032 per 100 characters. The Indian provider rate is an assumption to verify, not a quote. Taxes and fees are extra.</p>
+    <p><b>Ways costs come down:</b> accept keypad answers, call once a day instead of per medicine time, or use an Indian telephony provider. The browser “Talk” screen and Telegram are free alternatives for families who already have a smartphone.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Honest limits</h2>
+    <ul class="ticks warn">
+      <li><b>Not yet tested with real older people.</b> The pilot plan in <code>PILOT.md</code> sets the success measures before the first call is made.</li>
+      <li><b>Pilot-sized, not national-sized.</b> Data is kept in one encrypted file, which suits a pilot of tens of families. Moving to a database comes before any larger rollout.</li>
+      <li><b>Hindi speech recognition varies</b> with accent, line quality and background noise. Keypad answers (1 for yes, 2 for no) work for the medicine, mood and yes/no questions.</li>
+      <li><b>Mood and loneliness are cues, not measurements.</b> They are simple word-based signals to prompt a human, not a validated scale.</li>
+      <li><b>The exercises are gentle chair moves</b> that have not been reviewed by a physiotherapist yet. Every routine starts with “stop at once if you feel pain, dizziness or breathlessness”, and the stop button asks why.</li>
+      <li><b>Sign-in uses shared family and doctor PINs</b> in this version. Individual accounts come with the database move.</li>
+    </ul>
+  </section>
+
+  <section class="end">
+    <a class="btn" href="/">Try the demo</a>
+    <p class="src">Hello Health is a prototype built for a hackathon. It does not replace a doctor, and in an emergency call 108.</p>
+  </section>
+</main>
+<script src="about.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hi" class="hh-root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Health! · मेरा स्वास्थ्य</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f2a03d'/><path d='M16 24s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 23 14c0 5.5-7 10-7 10z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="elder.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="hh-patient">
+<div class="pshell">
+  <aside class="side" id="side" aria-label="Menu">
+    <div class="side-brand">
+      <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b13f"/><stop offset=".55" stop-color="#f08a2b"/><stop offset=".56" stop-color="#5ea36b"/><stop offset="1" stop-color="#3c8a58"/></linearGradient></defs>
+        <path d="M32 58S5 41 5 22a14 14 0 0 1 27-5 14 14 0 0 1 27 5c0 19-27 36-27 36z" fill="url(#hg)"/>
+        <circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 41c1-8 5-10 10-10s9 2 10 10c-3 3-6 5-10 8-4-3-7-5-10-8z" fill="#fff"/>
+      </svg>
+      <b>Hello Health!</b>
+    </div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="grow"></div>
+    <button class="hh-foot" id="helpBtn" type="button"><span id="helpTxt">Need Help? Call Us</span></button>
+  </aside>
+  <div class="pmain">
+    <header class="bar">
+      <button id="menuBtn" type="button" aria-label="Menu">☰</button>
+      <button id="back" class="back" hidden aria-label="Back">← <span id="backTxt">वापस</span></button>
+      <h1 id="title">Hello Health</h1>
+      <button id="langBtn" class="lang" aria-label="Change language">English</button>
+    </header>
+    <main id="view" aria-live="polite"></main>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="reports.js"></script>
+<script src="figure.js"></script>
+<script src="exercise.js"></script>
+<script src="dash.js"></script>
+<script src="elder.js"></script>
+</body>
+</html>

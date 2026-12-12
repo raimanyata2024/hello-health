@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctor · Hello Health</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231d4ed8'/><path d='M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;750&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="role-doctor hh">
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="side" aria-label="Menu">
+    <div class="side-brand"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b13f"/><stop offset=".55" stop-color="#f08a2b"/><stop offset=".56" stop-color="#5ea36b"/><stop offset="1" stop-color="#3c8a58"/></linearGradient></defs><path d="M32 58S5 41 5 22a14 14 0 0 1 27-5 14 14 0 0 1 27 5c0 19-27 36-27 36z" fill="url(#hg)"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 41c1-8 5-10 10-10s9 2 10 10c-3 3-6 5-10 8-4-3-7-5-10-8z" fill="#fff"/></svg><div><b>Hello Health!</b></div></div>
+    <nav>
+      <button class="nav" data-tab="dashboard"><i data-i="layout"></i>Doctor Dashboard</button>
+      <div class="side-label">Your day</div>
+      <button class="nav" data-tab="today"><i data-i="clipboard"></i>Work queue <span class="count" id="todayBadge" hidden></span></button>
+      <button class="nav" data-tab="schedule"><i data-i="calendar"></i>Schedule <span class="count" id="schedBadge" hidden></span></button>
+      <button class="nav" data-tab="inbox"><i data-i="bell"></i>Alerts <span class="count" id="inboxBadge" hidden></span></button>
+      <div class="side-label">This patient</div>
+      <button class="nav" data-tab="overview"><i data-i="activity"></i>Overview</button>
+      <button class="nav" data-tab="labs"><i data-i="flask"></i>Reports <span class="count" id="pendingBadge" hidden></span></button>
+      <button class="nav" data-tab="meds"><i data-i="pill"></i>Medicines</button>
+      <button class="nav" data-tab="vitals"><i data-i="pulse"></i>Vitals and limits</button>
+      <button class="nav" data-tab="careplan"><i data-i="clipboard"></i>Care plan</button>
+      <button class="nav" data-tab="messages"><i data-i="chat"></i>Messages <span class="count" id="msgBadge" hidden></span></button>
+    </nav>
+    <div class="hh-foot"><span>Better Care. Together.</span><span class="heart">♥</span></div>
+    <div class="side-foot">
+      <div class="who"><span class="avatar">Dr</span><div><span id="docName">Doctor</span><small id="docClinic">Signed in</small></div></div>
+      <a class="btn ghost sm" href="about.html" target="_blank" rel="noopener" style="background:transparent;color:#cfdde9;border-color:rgba(255,255,255,.25);margin-bottom:8px;justify-content:center">About, safety and privacy</a>
+      <button class="btn ghost sm" id="signout" style="background:transparent;color:#cfdde9;border-color:rgba(255,255,255,.25)"><i data-i="logout" data-s="16"></i>Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost sm menu" id="menuBtn" aria-label="Open menu"><i data-i="menu"></i></button>
+      <label class="person"><span class="avatar" id="selAvatar">K</span><span class="sr">Choose patient</span><select id="elderSel"></select></label>
+      <div class="seg" id="mode" role="group" aria-label="Mode"><button type="button" id="modeMonitor">Monitor</button><button type="button" id="modeConsult">Consult</button></div>
+      <span class="grow"></span>
+      <a class="btn ghost sm" id="visitLink" target="_blank" rel="noopener" href="#"><i data-i="printer" data-s="16"></i>Visit summary</a>
+    </header>
+
+    <main class="page" id="main">
+
+      <section id="tab-dashboard" class="tab">
+        <div class="hh-head">
+          <div><h1>Doctor Dashboard</h1><p id="dashSub">Every patient, at a glance.</p></div>
+          <div class="right">
+            <span class="hh-date"><i data-i="calendar" data-s="16"></i><span id="dashDate"></span></span>
+            <span class="hh-date" id="dashDoc" style="gap:10px"></span>
+          </div>
+        </div>
+        <div class="dd-kpis" id="ddKpis"></div>
+        <div class="hh-panel dd-feedpanel" id="ddFeed"></div>
+        <div class="hh-panel dd-all">
+          <div class="ph"><h2>All patients</h2><div id="ddFilter"></div></div>
+          <div class="dd-cards" id="ddCards"></div>
+        </div>
+        <div class="dd-two">
+          <div class="hh-panel" id="ddAdh"></div>
+          <div class="hh-panel" id="ddMood"></div>
+        </div>
+        <div class="hh-panel" id="ddHeat"></div>
+        <div class="hh-panel" id="ddFeedback"><div class="ph"><h2>How is Hello Health working for you?</h2></div><div id="ddFbHost"></div></div>
+      </section>
+
+      <section id="tab-today" class="tab">
+        <div class="page-head"><div><h1 id="greet">Work queue</h1><p id="todaySub"></p></div></div>
+        <div id="emerg" class="notice-list" style="margin-bottom:16px"></div>
+        <div class="work">
+          <div class="stack work-main">
+            <div class="card"><div class="card-head"><div><h2><i data-i="flask"></i>Reports to review</h2><p>Scanned and read by AI. Check every number against the scan, then confirm. The family and patient see a report only after you confirm.</p></div></div><div id="rReports"></div></div>
+            <div class="card" id="cRequests" hidden><div class="card-head"><div><h2><i data-i="calendar"></i>Appointment requests</h2><p>Asked for by the family. Choose a time to confirm.</p></div></div><div id="rRequests"></div></div>
+            <div class="card"><div class="card-head"><div><h2><i data-i="bell"></i>Needs your decision</h2><p>Medical items only. Medicine supply is handled by the family.</p></div><button class="btn ghost sm" type="button" id="toInbox">Open the whole inbox</button></div><div id="rDecisions"></div></div>
+            <div class="card"><div class="card-head"><div><h2><i data-i="users"></i>Your patients</h2><p id="plistSub"></p></div><input id="pSearch" type="search" placeholder="Search by name" aria-label="Search patients" style="width:190px"></div><div id="plist" class="plist"></div></div>
+          </div>
+          <div class="stack work-rail">
+            <div class="card"><div class="card-head"><h2><i data-i="clock"></i>Today's appointments</h2></div><div id="rToday"></div></div>
+            <div class="card"><div class="card-head"><h2><i data-i="calendar"></i>Coming up</h2><button class="btn ghost sm" type="button" id="toSchedule">Schedule</button></div><div id="rWeek"></div></div>
+            <div class="card"><div class="card-head"><div><h2><i data-i="clipboard"></i>Following up</h2><p>Instructions the family has not ticked yet.</p></div></div><div id="rFollow"></div></div>
+            <div class="card"><div class="card-head"><h2><i data-i="camera"></i>Recently scanned</h2></div><div id="rRecent"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-schedule" class="tab">
+        <div class="page-head"><div><h1>Schedule</h1><p>Every patient's appointments for the next two weeks. The family is told when you set or move one.</p></div></div>
+        <div class="stack">
+          <div class="card" id="cRequests2" hidden><div class="card-head"><div><h2><i data-i="calendar"></i>To confirm</h2><p>Appointment requests from the family.</p></div></div><div id="rRequests2"></div></div>
+          <div class="card"><div class="card-head"><h2><i data-i="plus"></i>New appointment</h2></div>
+            <form id="apForm" class="form-row">
+              <label class="field"><span>Patient</span><select id="apPatient"></select></label>
+              <label class="field"><span>What</span><input id="apWhat" maxlength="60" placeholder="BP review"></label>
+              <label class="field" style="max-width:150px"><span>Date</span><input id="apDate" type="date"></label>
+              <label class="field" style="max-width:120px"><span>Time</span><input id="apTime" type="time"></label>
+              <label class="field" style="max-width:130px"><span>Type</span><select id="apType"><option value="visit">Visit</option><option value="review">Review</option><option value="test">Test</option></select></label>
+              <button class="btn">Set and tell the family</button>
+            </form><p id="apMsg" class="status" role="status"></p></div>
+          <div id="agenda" class="agenda"></div>
+          <div class="card" id="cLater" hidden><div class="card-head"><h2>Later</h2><p>Days 8 to 14.</p></div><div id="agendaLater"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-inbox" class="tab">
+        <div class="page-head"><div><h1>Inbox</h1><p>Everything across your patients that is waiting for you. Mark an item reviewed when you have looked at it. It comes back on its own if new information arrives.</p></div></div>
+        <div class="card">
+          <div class="btn-row" style="margin-bottom:6px"><div class="seg" id="inboxShow" role="group" aria-label="Show"></div><select id="inboxType" aria-label="Type" style="width:auto"></select><select id="inboxWho" aria-label="Patient" style="width:auto"></select></div>
+          <div id="inboxList"></div>
+        </div>
+      </section>
+
+      <div id="who" hidden>
+        <div class="card" style="margin-bottom:22px">
+          <div class="patient-head"><span class="avatar lg" id="avatar">K</span><div class="info"><h2 id="pName"></h2><p class="meta" id="pMeta"></p><div class="chips" id="pChips" style="margin-top:8px"></div><p class="meta" id="pWhy" style="color:var(--ink-2);margin-top:8px"></p></div></div>
+        </div>
+      </div>
+
+      <section id="tab-overview" class="tab">
+        <div class="page-head"><div><h1>Overview and charts</h1><p>A short summary of body and mind, then how things have moved over time. Daily detail and call recordings are not shown here.</p></div><div id="rangeSeg"></div></div>
+        <div class="stack">
+          <div class="hh-panel" id="famFeed"></div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="calendar"></i>Next appointment</h2><button class="btn ghost sm" type="button" data-go="careplan">Change</button></div><div id="ovNext"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="clipboard"></i>Instructions given</h2><button class="btn ghost sm" type="button" data-go="careplan">Manage</button></div><div id="ovIns"></div></div>
+          </div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="heart"></i>Body · तन</h2></div><div id="bodyBox"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="smile"></i>Mind · मन</h2></div><div id="mindBox"></div></div>
+          </div>
+          <div class="card"><div class="card-head"><h2><i data-i="pill"></i>Medicines taken each day</h2><p>Green is 80% or more of the day's reminders answered "taken".</p></div><div id="hAdh"></div></div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="pulse"></i>Blood pressure</h2><p>Dashed lines are the limits you set. Red dots are outside.</p></div><div id="hBp"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="activity"></i>Sugar</h2></div><div id="hSugar"></div></div>
+          </div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="smile"></i>Mood</h2><p>Average of the day's answers, 1 (low) to 5 (good).</p></div><div id="hMood"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="walk"></i>Exercise</h2><p>Minutes of the daily routine.</p></div><div id="hEx"></div></div>
+          </div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="bulb"></i>Word games</h2><p>Share of answers right each day.</p></div><div id="hBrain"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="activity"></i>Weight</h2></div><div id="hWeight"></div></div>
+          </div>
+          <div class="card"><div class="card-head"><h2><i data-i="flask"></i>Lab trends</h2><p>Tests that appear in more than one report.</p></div><div id="hLabs"></div></div>
+          <div class="card"><div class="card-head"><h2><i data-i="chat"></i>Waiting for your answer</h2></div><div id="hQs"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-labs" class="tab">
+        <div class="page-head"><div><h1>Reports</h1><p>Scan a report photo: it is read at once and saved here with the scan, for later. Check every number against the scan, then confirm. Only confirmed reports reach the family and the patient.</p></div>
+          <div class="btn-row"><label class="btn" for="labPhoto"><i data-i="camera" data-s="16"></i>Scan a report</label><input type="file" id="labPhoto" accept="image/jpeg,image/png,image/webp" hidden><button id="labNew" class="btn ghost" type="button"><i data-i="plus" data-s="16"></i>Type a report in</button></div></div>
+        <p id="labMsg" class="status" role="status"></p>
+        <div id="labNext"></div>
+        <div class="stack">
+          <div id="labEditors" class="stack tight"></div>
+          <div class="card"><div class="card-head"><h2><i data-i="checkc"></i>Library</h2><p>Confirmed reports, exactly as the family and the patient see them. Open the scan to compare.</p></div><div id="labsBox"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-meds" class="tab">
+        <div class="page-head"><div><h1>Medicines and purposes</h1><p>Write what each medicine is for in simple words. It is shown to the patient and read out in the call. Salt names let the portal spot two medicines that may overlap.</p></div>
+          <div class="btn-row"><label class="btn" for="photo"><i data-i="camera" data-s="16"></i>Upload a prescription photo</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden></div></div>
+        <p id="parseMsg" class="status" role="status"></p>
+        <div class="stack">
+          <div id="dupes" class="notice-list"></div>
+          <div class="card"><div class="card-head"><h2><i data-i="pill"></i>Current medicines</h2></div><div id="meds"></div>
+            <div class="btn-row"><button id="addMed" class="btn ghost sm"><i data-i="plus" data-s="16"></i>Add medicine</button><button id="saveMeds" class="btn">Save medicines</button></div><p id="medMsg" class="status" role="status"></p></div>
+          <div class="card"><div class="card-head"><h2><i data-i="clipboard"></i>Medicine history</h2><p>Every change, with who made it and when.</p></div><div id="medLog"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-vitals" class="tab">
+        <div class="page-head"><div><h1>Vitals and limits</h1><p>Enter a reading, or set the range that counts as normal for this patient. Readings outside it alert the family.</p></div></div>
+        <div class="stack">
+          <div class="card"><div class="card-head"><h2><i data-i="plus"></i>Add a reading</h2></div>
+            <form id="vform" class="form-row">
+              <label class="field" style="max-width:200px"><span>Reading</span><select id="vkind"><option value="bp">Blood pressure</option><option value="sugar">Sugar</option><option value="weight">Weight</option></select></label>
+              <span id="vbp" class="form-row" style="flex:2"><label class="field"><span>Top number</span><input id="vsys" type="number" inputmode="numeric"></label><label class="field"><span>Bottom number</span><input id="vdia" type="number" inputmode="numeric"></label></span>
+              <label class="field" id="vval" hidden><span>Value</span><input id="vvalue" type="number" step="0.1"></label>
+              <label class="field" id="vwhenWrap" hidden style="max-width:190px"><span>When</span><select id="vwhen"><option value="fasting">Fasting</option><option value="after_food">After food</option><option value="random">Any time</option></select></label>
+              <button class="btn">Add reading</button>
+            </form><p id="vmsg" class="status" role="status"></p></div>
+          <div class="cols">
+            <div class="c6 card"><div class="card-head"><h2><i data-i="pulse"></i>Blood pressure</h2></div><div id="bpChart"></div></div>
+            <div class="c6 card"><div class="card-head"><h2><i data-i="activity"></i>Sugar</h2></div><div id="sugarChart"></div></div>
+          </div>
+          <div class="card"><div class="card-head"><h2><i data-i="clock"></i>Latest readings</h2><p>Who entered each one is shown, so you can tell the family's readings from yours.</p></div><div id="dvlist" class="list"></div></div>
+          <div class="card"><div class="card-head"><h2><i data-i="sliders"></i>Limits for this patient</h2><p>The dashed lines on the charts. Values above the maximum or below the minimum are flagged.</p></div>
+            <form id="rangeForm"><div class="form-grid">
+              <label class="field"><span>BP top, highest allowed</span><input id="r_sysMax" type="number"></label><label class="field"><span>BP bottom, highest allowed</span><input id="r_diaMax" type="number"></label>
+              <label class="field"><span>BP top, lowest allowed</span><input id="r_sysMin" type="number"></label><label class="field"><span>BP bottom, lowest allowed</span><input id="r_diaMin" type="number"></label>
+              <label class="field"><span>Fasting sugar, highest</span><input id="r_fastingMax" type="number"></label><label class="field"><span>After-food sugar, highest</span><input id="r_afterMax" type="number"></label>
+              <label class="field"><span>Sugar, lowest</span><input id="r_sugarMin" type="number"></label></div>
+              <div class="btn-row" style="margin-top:16px"><button class="btn">Save limits</button><span id="rangeMsg" class="status" role="status"></span></div></form></div>
+        </div>
+      </section>
+
+      <section id="tab-careplan" class="tab">
+        <div class="page-head"><div><h1>Care plan</h1><p>Set the next appointment and give instructions. Each one goes to the family as a message, and the patient sees it on their own screen.</p></div></div>
+        <div class="cols">
+          <div class="c6 stack">
+            <div class="card"><div class="card-head"><h2><i data-i="calendar"></i>Next appointment</h2></div>
+              <form id="fuForm" class="stack tight">
+                <div class="form-row"><label class="field"><span>What</span><input id="fuWhat" maxlength="60" placeholder="BP review"></label><label class="field" style="max-width:130px"><span>Type</span><select id="fuType"><option value="visit">Visit</option><option value="review">Review</option><option value="test">Test</option></select></label></div>
+                <div class="form-row"><label class="field"><span>Date</span><input id="fuDate" type="date"></label><label class="field"><span>Time</span><input id="fuTime" type="time"></label></div>
+                <label class="field"><span>Note for the family (optional)</span><input id="fuNote" maxlength="200" placeholder="Bring the BP diary and all medicine strips"></label>
+                <div class="btn-row"><button class="btn"><i data-i="send" data-s="16"></i>Set and tell the family</button><span id="planMsg" class="status" role="status"></span></div>
+                <p class="hint" id="fuGoes"></p>
+              </form></div>
+            <div class="card"><div class="card-head"><h2><i data-i="clock"></i>Appointments</h2></div><div id="apptList"></div></div>
+          </div>
+          <div class="c6 stack">
+            <div class="card"><div class="card-head"><h2><i data-i="clipboard"></i>Give an instruction</h2><p>Pick a ready one or write your own. The family ticks it off when it is done.</p></div>
+              <form id="insForm" class="stack tight">
+                <div class="chips" id="insTemplates"></div>
+                <label class="field"><span class="sr">Instruction</span><textarea id="insText" rows="2" maxlength="200" placeholder="Write the instruction in simple words"></textarea></label>
+                <label class="field"><span>About (optional)</span><select id="insRef"></select></label>
+                <div class="btn-row"><button class="btn"><i data-i="send" data-s="16"></i>Give and tell the family</button><span id="insMsg" class="status" role="status"></span></div>
+              </form></div>
+            <div class="card"><div class="card-head"><h2><i data-i="checkc"></i>Instructions</h2><p>Open ones first. Older than a week and not ticked appear in your inbox.</p></div><div id="insList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-messages" class="tab">
+        <div class="page-head"><div><h1>Messages</h1><p>Talk to the family about this patient and answer their questions.</p></div></div>
+        <div class="cols">
+          <div class="c7 card"><div class="card-head"><h2><i data-i="chat"></i>Conversation</h2></div>
+            <div id="thread" class="msgs"></div>
+            <form id="msgForm" class="stack tight" style="margin-top:14px">
+              <div class="chips" id="msgTemplates"></div>
+              <label class="field"><span class="sr">Message</span><textarea id="msgText" rows="3" maxlength="300" placeholder="Write a short message in simple words"></textarea></label>
+              <label class="check"><input type="checkbox" id="msgPatient"> Also show it on the patient's own screen</label>
+              <p class="hint" id="msgGoes"></p>
+              <div class="btn-row"><button class="btn"><i data-i="send" data-s="16"></i>Send</button><span id="msgMsg" class="status" role="status"></span></div></form>
+          </div>
+          <div class="c5 stack">
+            <div class="card"><div class="card-head"><h2><i data-i="bulb"></i>Questions from the family</h2></div><div id="qList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-consult" class="tab">
+        <div class="page-head no-print"><div><h1>Consultation</h1><p>Everything for the patient in front of you, on one page. Finish with “End visit” so the next visit starts from here.</p></div><div class="btn-row"><button class="btn ghost" type="button" id="printBtn"><i data-i="printer" data-s="16"></i>Print this page</button></div></div>
+        <div id="consultBody" class="stack"></div>
+      </section>
+
+      <p class="footer">The portal records what a doctor enters. It never diagnoses.</p>
+    </main>
+  </div>
+</div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Scanned report"><div class="lb-box"><div class="lb-head"><b id="lbTitle"></b><button class="btn ghost sm" type="button" id="lbClose">Close</button></div><div class="lb-img"><img id="lbImg" alt="Scanned report"></div></div></div>
+<script src="common.js"></script>
+<script src="reports.js"></script>
+<script src="charts.js"></script>
+<script src="dash.js"></script>
+<script src="doctor.js"></script>
+</body>
+</html>
