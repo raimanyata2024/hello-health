@@ -50,5 +50,9 @@
         }
       ]
     }
-  ]
+  ],
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": "npm install --omit=dev",
+  "outputDirectory": "public"
 }
