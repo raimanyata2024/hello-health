@@ -111,3 +111,14 @@ test('the sign-in page script is a file, not inline', async () => {
   const html = (await s.call('/')).body;
   assert.doesNotMatch(html, /<script(?![^>]*src)[^>]*>\s*\S/);
 });
+
+test('two different moods in one day never give a half-step mood that breaks the dashboards', async () => {
+  const id = (await s.call('/api/elders', { pin: fam, method: 'POST', body: { name: 'Mood Amma' } })).body.id;
+  const st = (await s.call(`/api/state?elder=${id}`, { pin: fam })).body;
+  const t = new URL(st.elder.links.elder, 'http://x').searchParams.get('t');
+  for (const mood of [3, 4]) await s.call(`/api/elder/${id}/mood?t=${t}`, { method: 'POST', body: { mood, sleep: 'good' } });
+  const after = (await s.call(`/api/state?elder=${id}`, { pin: fam })).body;
+  const moods = after.stats.mood.week.map((d) => d.mood).filter((m) => m !== null);
+  assert.ok(moods.length, 'a mood for today should be present');
+  for (const m of moods) assert.ok(Number.isInteger(m) && m >= 1 && m <= 5, `day mood ${m} must be a whole number from 1 to 5`);
+});
