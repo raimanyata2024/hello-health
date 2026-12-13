@@ -7,3 +7,6 @@ data/
 *.log
 .vercel
 .env.local
+
+# demo video (too large for GitHub, upload to YouTube instead)
+demo-video/*.mp4

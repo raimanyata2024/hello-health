@@ -331,7 +331,14 @@ function renderDash(s) {
 
   // 1. A short banner: a missed dose today, otherwise a calm line.
   const missed = st.timeline.filter((t) => t.state === 'missed' || t.state === 'no_answer');
-  $('hhAlert').replaceChildren(missed.length
+  // An urgent or high alert from the last day comes first: a calm banner must never sit above an emergency.
+  const urgent = s.alerts.filter((a) => (a.severity === 'urgent' || a.severity === 'high') && Date.now() - Date.parse(a.at) < 86_400_000);
+  $('hhAlert').replaceChildren(urgent.length
+    ? el('div', { className: 'hh-alert fd-banner' }, el('span', { className: 'ic' }, icon('alert', 30)),
+      el('div', {}, el('b', { textContent: urgent.some((a) => a.severity === 'urgent') ? 'Urgent alert' : 'Needs your attention' }),
+        el('div', { className: 'fd-chips' }, el('span', { textContent: urgent[0].text.split('\n')[0].replace(/^[^\p{L}\p{N}]*(Hello Health:?\s*)?/u, '').slice(0, 110) }))),
+      el('button', { className: 'hh-btn', type: 'button', onclick: () => showTab('history') }, 'Details'))
+    : missed.length
     ? el('div', { className: 'hh-alert fd-banner' }, el('span', { className: 'ic' }, icon('alert', 30)),
       el('div', {}, el('b', { textContent: missed.some((t) => t.state === 'missed') ? 'Medicine missed today' : 'Reminder call not answered' }),
         el('div', { className: 'fd-chips' }, ...missed.map((t) => el('span', { textContent: `${ampm(t.time)} · ${t.meds.join(', ')}` })))),
