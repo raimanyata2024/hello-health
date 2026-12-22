@@ -3,7 +3,7 @@ if (!guard('family')) throw new Error('not signed in');
 
 let S = null; // the latest state from the server
 let elderId = sessionStorage.getItem('elder') || '';
-const LANGNAME = { hi: 'Hindi', en: 'English' };
+const LANGNAME = Object.fromEntries(I18N.langs.map((l) => [l.code, l.name]));
 const LABEL = {
   taken: 'Taken', missed: 'Missed', no_answer: 'No answer', not_yet: 'Said later', confused: 'Unclear',
   retry: 'Retry pending', calling: 'Calling', ringing: 'Ringing', in_progress: 'In progress', due: 'Due now', upcoming: 'Upcoming', failed: 'Call failed',
@@ -201,6 +201,11 @@ let session = null;
 let stopListening = () => {};
 const QUICK = {
   hi: [['हाँ, ले ली', 'हाँ, मैंने दवाई ले ली'], ['अभी नहीं', 'अभी नहीं, बाद में लूँगी'], ['भूल गई', 'नहीं, मैं भूल गई'], ['ठीक हूँ', 'मैं ठीक हूँ, नींद अच्छी आई'], ['अकेलापन', 'मुझे बहुत अकेलापन लगता है'], ['चक्कर', 'मुझे चक्कर आ रहा है'], ['सीने में दर्द', 'मेरे सीने में दर्द हो रहा है'], ['हाँ', 'हाँ'], ['नहीं', 'नहीं']],
+  bn: [['হ্যাঁ, খেয়েছি', 'হ্যাঁ, আমি ওষুধ খেয়েছি'], ['এখনও না', 'এখনও না, একটু পরে খাব'], ['ভুলে গেছি', 'না, আমি ভুলে গেছি'], ['ভালো আছি', 'আমি ভালো আছি, ঘুম ভালো হয়েছে'], ['একা লাগে', 'আমার খুব একা লাগে'], ['মাথা ঘোরে', 'আমার মাথা ঘুরছে'], ['বুকে ব্যথা', 'আমার বুকে ব্যথা করছে'], ['হ্যাঁ', 'হ্যাঁ'], ['না', 'না']],
+  mr: [['हो, घेतलं', 'हो, मी औषध घेतलं'], ['अजून नाही', 'अजून नाही, मी नंतर घेईन'], ['विसरले', 'नाही, मी विसरले'], ['बरं आहे', 'मी बरी आहे, झोप छान लागली'], ['एकटं वाटतं', 'मला खूप एकटं वाटतं'], ['चक्कर', 'मला चक्कर येतेय'], ['छातीत दुखतं', 'माझ्या छातीत दुखतंय'], ['हो', 'हो'], ['नाही', 'नाही']],
+  te: [['అవును, వేసుకున్నాను', 'అవును, నేను మందు వేసుకున్నాను'], ['ఇంకా లేదు', 'ఇంకా లేదు, తర్వాత వేసుకుంటాను'], ['మర్చిపోయాను', 'లేదు, నేను మర్చిపోయాను'], ['బాగున్నాను', 'నేను బాగున్నాను, నిద్ర బాగా పట్టింది'], ['ఒంటరిగా ఉంది', 'నాకు చాలా ఒంటరిగా ఉంది'], ['తల తిరుగుతోంది', 'నాకు తల తిరుగుతోంది'], ['ఛాతీ నొప్పి', 'నాకు ఛాతీలో నొప్పిగా ఉంది'], ['అవును', 'అవును'], ['లేదు', 'లేదు']],
+  ta: [['ஆம், சாப்பிட்டேன்', 'ஆம், நான் மருந்து சாப்பிட்டேன்'], ['இன்னும் இல்லை', 'இன்னும் இல்லை, பிறகு சாப்பிடுகிறேன்'], ['மறந்துவிட்டேன்', 'இல்லை, நான் மறந்துவிட்டேன்'], ['நலம்', 'நான் நன்றாக இருக்கிறேன், நன்றாகத் தூங்கினேன்'], ['தனிமை', 'எனக்கு மிகவும் தனிமையாக இருக்கிறது'], ['தலைசுற்றல்', 'எனக்கு தலை சுற்றுகிறது'], ['நெஞ்சு வலி', 'எனக்கு நெஞ்சு வலி இருக்கிறது'], ['ஆம்', 'ஆம்'], ['இல்லை', 'இல்லை']],
+  gu: [['હા, લીધી', 'હા, મેં દવા લીધી'], ['હજી નહીં', 'હજી નહીં, હું પછી લઈશ'], ['ભૂલી ગઈ', 'ના, હું ભૂલી ગઈ'], ['સારું છે', 'મને સારું છે, ઊંઘ સારી આવી'], ['એકલું લાગે', 'મને બહુ એકલું લાગે છે'], ['ચક્કર', 'મને ચક્કર આવે છે'], ['છાતીમાં દુખાવો', 'મને છાતીમાં દુખાવો થાય છે'], ['હા', 'હા'], ['ના', 'ના']],
   en: [['Yes, took it', 'Yes, I took it'], ['Not yet', 'Not yet, I will take it later'], ['Forgot', 'No, I forgot'], ['Fine', 'I am fine and slept well'], ['Lonely', 'I feel very lonely'], ['Dizzy', 'I feel dizzy'], ['Chest pain', 'I have chest pain'], ['Yes', 'Yes'], ['No', 'No']],
 };
 const bubble = (who, text) => { $('chat').append(el('div', { className: `bubble ${who}`, textContent: text })); $('chat').scrollTop = $('chat').scrollHeight; };
@@ -239,7 +244,7 @@ $('talk').onclick = async () => {
     bubble('ai', out.say);
     $('typed').hidden = false;
     $('mic').hidden = !Recognition;
-    $('quick').replaceChildren(...QUICK[lang].map(([label, said]) => el('button', { type: 'button', textContent: label, onclick: () => reply(said) })));
+    $('quick').replaceChildren(...(QUICK[lang] || QUICK.en).map(([label, said]) => el('button', { type: 'button', textContent: label, onclick: () => reply(said) })));
     $('quick').hidden = false;
     load();
     await speak(out.say, lang);
@@ -353,7 +358,7 @@ function renderDash(s) {
   $('fdHero').replaceChildren(
     el('div', { className: 'fd-who' },
       el('span', { className: `avatar lg ${lvl}`, textContent: first.charAt(0).toUpperCase() }),
-      el('div', {}, el('h2', { textContent: first }), el('small', { textContent: [e.age ? `${e.age} yrs` : '', e.town, e.lang === 'hi' ? 'Hindi' : 'English'].filter(Boolean).join(' · ') }),
+      el('div', {}, el('h2', { textContent: first }), el('small', { textContent: [e.age ? `${e.age} yrs` : '', e.town, LANGNAME[e.lang] || 'Hindi'].filter(Boolean).join(' · ') }),
         el('span', { className: `hh-status ${lvl === 'ok' ? '' : lvl}` }, icon(lvl === 'ok' ? 'checkc' : 'alert', 15), word),
         next ? el('span', { className: 'fd-next' }, icon('clock', 14), `${next.state === 'due' ? 'Due now' : 'Next'} ${ampm(next.time)}`) : null),
       el('div', { className: 'fd-links' }, el('a', { className: 'btn ghost sm', id: 'elderApp', href: '#', target: '_blank', rel: 'noopener' }, icon('smile', 15), 'Their screen'), el('a', { className: 'btn ghost sm', id: 'cardLink2', href: '#', target: '_blank', rel: 'noopener' }, icon('qr', 15), 'Emergency card'))),
@@ -543,7 +548,7 @@ function renderMemories(s) {
     ? s.elder.memories.slice().reverse().map((m) => el('div', { className: 'chapter' },
       el('h3', { textContent: m.title || m.question.en }),
       el('p', { textContent: m.chapter || m.answer }),
-      el('small', { className: 'muted', textContent: `${shortDate(m.at)} · in answer to: ${m.question[m.lang === 'hi' ? 'hi' : 'en']}` })))
+      el('small', { className: 'muted', textContent: `${shortDate(m.at)} · in answer to: ${I18N.pick(m.question, m.lang === 'hi' ? 'hi' : 'en')}` })))
     : [empty('No memories yet. Every other day the call asks one gentle question about their life.', 'book')]));
 }
 

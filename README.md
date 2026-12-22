@@ -4,7 +4,7 @@
 ### तन और मन का साथी · *Better care at every age*
 
 **A phone-call health companion for older people. The elder only talks. The family and the doctor see everything.**
-Hindi and English · No smartphone needed · Free services only
+Hindi, English, Bengali, Marathi, Telugu, Tamil and Gujarati · No smartphone needed · Free services only
 
 [![Live demo](https://img.shields.io/badge/live%20demo-hello--health--ten.vercel.app-2f9e6b?style=for-the-badge&logo=vercel&logoColor=white)](https://hello-health-ten.vercel.app)
 
@@ -33,7 +33,7 @@ Older people in India often live with several conditions, tablets from more than
 
 | | |
 |---|---|
-| 📞 **A caring daily call** | Reminds each medicine and what it is for, asks about side effects, mood and sleep, whether they exercised, and plays a one-minute word game. Hindi or English, spoken or keypad. No app, no typing. |
+| 📞 **A caring daily call** | Reminds each medicine and what it is for, asks about side effects, mood and sleep, whether they exercised, and plays a one-minute word game. Hindi, English, Bengali, Marathi, Telugu, Tamil or Gujarati, spoken or keypad. No app, no typing. |
 | 🧘 **Exercise they can follow** | An animated person leads a gentle 10-minute chair routine with a big timer and spoken steps. The elder simply copies along. Optionally, the camera watches their form and says, in their language, what to adjust ("sit straighter", "raise both arms together"). It runs on the phone itself: nothing is recorded or uploaded. |
 | 👨‍👩‍👧 **The family knows everything** | A missed call or skipped dose alerts them at once. They see daily mood, medicines taken with dosage, side effects after a new tablet, lab reports in plain words, and each doctor visit. |
 | 🩺 **The doctor sees the same picture** | One dashboard for every patient: mood, medicines, dosage, side effects and flags. A work queue holds scanned reports, decisions and appointments. The doctor never sees call recordings. |
@@ -41,7 +41,7 @@ Older people in India often live with several conditions, tablets from more than
 | 🆘 **Emergency card and SOS** | A printable card with a QR code for the ambulance crew, and an SOS button that calls the family. |
 | 🔒 **Consent, privacy, data rights** | No real call without recorded consent. Download everything, delete call text, or erase a person at any time. Encrypted at rest. |
 
-> Hello Health! is a reminder and wellbeing tool. **It never diagnoses and never gives medical advice.** Urgent words (chest pain, a fall, self-harm, in English, Hindi and Hinglish) trigger an alert and ask the person to get help. See [SAFETY.md](SAFETY.md).
+> Hello Health! is a reminder and wellbeing tool. **It never diagnoses and never gives medical advice.** Urgent words (chest pain, a fall, self-harm, in all seven languages and Hinglish) trigger an alert and ask the person to get help. See [SAFETY.md](SAFETY.md).
 
 ## Screenshots
 
@@ -198,7 +198,8 @@ SAFETY.md PILOT.md PITCH.md DEMO.md
 - [ ] Pilot with real families and a clinician review of the wording ([PILOT.md](PILOT.md))
 - [ ] A managed database and individual accounts instead of a data file and shared PINs
 - [ ] An Indian phone provider and a keypad-first call to bring the cost per person down
-- [ ] More languages beyond Hindi and English
+- [x] Bengali, Marathi, Telugu, Tamil and Gujarati added (calls, exercise, elder screens); a native-speaker review of every sentence is still to do
+- [ ] More languages beyond these seven, and the family and doctor screens in them
 
 ## Documentation
 

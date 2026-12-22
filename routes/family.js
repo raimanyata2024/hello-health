@@ -1,4 +1,5 @@
 // Everything the family portal and the doctor portal use.
+import { normLang, isLang, langName } from '../lib/langs.js';
 import express from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
@@ -126,7 +127,7 @@ router.get('/login-info', (req, res) => {
 router.post('/elders', needFamily, (req, res) => {
   const name = text(req.body.name, 40);
   if (!name) return res.status(400).json({ error: 'Enter a name' });
-  const e = newElder({ name, lang: req.body.lang === 'en' ? 'en' : 'hi', town: CITIES[req.body.town] ? req.body.town : '' });
+  const e = newElder({ name, lang: normLang(req.body.lang), town: CITIES[req.body.town] ? req.body.town : '' });
   db.elders.push(e);
   ensureCodes();
   save();
@@ -204,7 +205,7 @@ router.put('/elders/:id/profile', needFamily, withElder, (req, res) => {
   const was = { name: e.name, age: e.age, lang: e.lang, town: e.town, level: e.level, phone: e.phone, profile: { ...e.profile }, contacts: JSON.stringify(e.contacts) };
   const name = text(b.name, 40);
   if (name) e.name = name;
-  if (['hi', 'en'].includes(b.lang)) e.lang = b.lang;
+  if (isLang(b.lang)) e.lang = b.lang;
   if (b.age === '' || b.age === null) e.age = null;
   else if (Number.isInteger(Number(b.age)) && Number(b.age) >= 1 && Number(b.age) <= 120) e.age = Number(b.age);
   if (b.town === '' || CITIES[b.town]) { e.town = b.town || ''; if (e.town) refreshWeather(e.town); }
@@ -226,7 +227,7 @@ router.put('/elders/:id/profile', needFamily, withElder, (req, res) => {
     const said = [];
     if (e.name !== was.name) said.push(`name is now ${e.name}`);
     if (e.age !== was.age) said.push(`age is now ${e.age ?? 'blank'}`);
-    if (e.lang !== was.lang) said.push(`calls now in ${e.lang === 'hi' ? 'Hindi' : 'English'}`);
+    if (e.lang !== was.lang) said.push(`calls now in ${langName(e.lang)}`);
     if (e.town !== was.town) said.push(`town is now ${e.town || 'blank'}`);
     if (e.level !== was.level) said.push(`exercise level: ${e.level}`);
     if (e.phone !== was.phone) said.push('changed the phone number');

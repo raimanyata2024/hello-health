@@ -820,7 +820,7 @@ function renderConsult() {
   const out = [];
   out.push(el('div', { className: 'card' },
     el('div', { className: 'patient-head' }, el('span', { className: 'avatar lg', textContent: initial(e.name) }),
-      el('div', { className: 'info' }, el('h2', { textContent: e.name }), el('p', { className: 'meta', textContent: [e.age ? `${e.age} years` : '', e.lang === 'hi' ? 'Hindi' : 'English', today10()].filter(Boolean).join(' · ') }),
+      el('div', { className: 'info' }, el('h2', { textContent: e.name }), el('p', { className: 'meta', textContent: [e.age ? `${e.age} years` : '', (I18N.langs.find((x) => x.code === e.lang)?.name || 'Hindi'), today10()].filter(Boolean).join(' · ') }),
         el('div', { className: 'chips', style: 'margin-top:8px' }, p.conditions ? badge('info', p.conditions) : null, p.allergies ? badge('warn', `Allergies: ${p.allergies}`) : null, p.bloodGroup ? badge('', `Blood group ${p.bloodGroup}`) : null)))));
   out.push(el('div', { className: 'card' }, el('div', { className: 'card-head' }, el('h2', { textContent: since.lastVisit ? `Since the last visit (${shortDate(since.lastVisit.at)}${daysAgo < 1 ? ', today' : `, ${daysAgo} day${daysAgo === 1 ? '' : 's'} ago`})` : `Last ${days} days (no visit recorded yet)` })),
     since.lastVisit?.note ? el('div', { className: 'docnote', textContent: `Last visit note: ${since.lastVisit.note}` }) : null,
@@ -909,7 +909,7 @@ async function load() {
   $('selAvatar').textContent = initial(e.name);
   $('pName').textContent = e.name;
   $('avatar').textContent = initial(e.name);
-  $('pMeta').textContent = [e.age ? `${e.age} years` : '', e.town, `Calls in ${e.lang === 'hi' ? 'Hindi' : 'English'}`].filter(Boolean).join('  ·  ');
+  $('pMeta').textContent = [e.age ? `${e.age} years` : '', e.town, `Calls in ${I18N.langs.find((x) => x.code === e.lang)?.name || 'Hindi'}`].filter(Boolean).join('  ·  ');
   $('pChips').replaceChildren(...(e.profile.conditions ? e.profile.conditions.split(',').map((c) => badge('info', c.trim())) : []), e.profile.allergies ? badge('warn', `Allergies: ${e.profile.allergies}`) : null, e.profile.bloodGroup ? badge('', `Blood group ${e.profile.bloodGroup}`) : null);
   $('pWhy').textContent = S.stats.attention.reasons.map((r) => r.en).join(' · ') || 'Nothing to flag this week';
   $('visitLink').href = `visit.html?e=${e.id}`;

@@ -13,6 +13,9 @@ const FLAG = {
   en: { low: 'Low', normal: 'Usual', high: 'High', unknown: '?' },
 };
 
+// Low / usual / high, in the person's language (English when a language has no word for it).
+const flagWord = (lang, flag) => (FLAG[lang] || I18N.data[lang]?.flag || FLAG.en)[flag];
+
 // One test as a bar: the usual range is green, the marker shows where the value is.
 function rangeBar(t, lang, big) {
   const lo = t.low ?? (t.value ?? 0) * 0.5;
@@ -22,7 +25,7 @@ function rangeBar(t, lang, big) {
   const dmin = Math.min(lo - span * 0.6, v - span * 0.15);
   const dmax = Math.max(hi + span * 0.6, v + span * 0.15);
   const pos = (x) => Math.max(0, Math.min(100, ((x - dmin) / (dmax - dmin)) * 100));
-  const bar = el('div', { className: 'rbar', role: 'img', ariaLabel: `${t.label[lang]} ${t.value} ${t.unit}, ${FLAG[lang][t.flag]}` },
+  const bar = el('div', { className: 'rbar', role: 'img', ariaLabel: `${I18N.pick(t.label, lang)} ${t.value} ${t.unit}, ${flagWord(lang, t.flag)}` },
     el('i', { className: 'zone out', style: `left:0;width:${pos(lo)}%` }),
     el('i', { className: 'zone in', style: `left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%` }),
     el('i', { className: 'zone out', style: `left:${pos(hi)}%;right:0` }),
@@ -32,11 +35,11 @@ function rangeBar(t, lang, big) {
     el('span', { style: `left:${pos(hi)}%`, textContent: t.high ?? '' }));
   return el('div', { className: `rtest${big ? ' large' : ''}` },
     el('div', { className: 'rhead' },
-      el('strong', { textContent: t.label[lang] }),
+      el('strong', { textContent: I18N.pick(t.label, lang) }),
       el('span', { className: `rval ${t.flag}`, textContent: `${t.value ?? '?'} ${t.unit}` }),
-      el('span', { className: `flagchip ${t.flag}`, textContent: FLAG[lang][t.flag] })),
+      el('span', { className: `flagchip ${t.flag}`, textContent: flagWord(lang, t.flag) })),
     bar, ends,
-    t.meaning[lang] ? el('p', { className: 'rmean', textContent: t.meaning[lang] }) : null);
+    I18N.pick(t.meaning, lang) ? el('p', { className: 'rmean', textContent: I18N.pick(t.meaning, lang) }) : null);
 }
 
 // A line chart over time. series: [{ color, points: [{ t, y, out }] }], refs: [{ y, label }] dashed reference lines.
@@ -109,7 +112,7 @@ function weightChart(vit) {
 function renderLabs(container, labs, lang, opts = {}) {
   container.replaceChildren();
   if (!labs.length) {
-    container.append(el('p', { className: 'empty', textContent: lang === 'hi' ? 'अभी कोई रिपोर्ट नहीं है।' : 'No lab reports yet.' }));
+    container.append(el('p', { className: 'empty', textContent: I18N.t(lang, 'अभी कोई रिपोर्ट नहीं है।', 'No lab reports yet.') }));
     return;
   }
   const sorted = labs.slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -117,22 +120,22 @@ function renderLabs(container, labs, lang, opts = {}) {
   for (const l of labs) for (const t of l.tests) if (t.value !== null) (history[t.name] ||= []).push({ t: Date.parse(`${l.date}T12:00:00`), y: t.value, out: t.flag !== 'normal', unit: t.unit, low: t.low, high: t.high });
   sorted.forEach((lab, i) => {
     const out = lab.tests.filter((t) => t.flag === 'low' || t.flag === 'high').length;
-    const read = () => speak([lab.title, lab.note, ...lab.tests.map((t) => `${t.label[lang]}: ${t.meaning[lang]}`)].filter(Boolean).join('. '), lang);
+    const read = () => speak([lab.title, lab.note, ...lab.tests.map((t) => `${I18N.pick(t.label, lang)}: ${I18N.pick(t.meaning, lang)}`)].filter(Boolean).join('. '), lang);
     const box = el('details', { className: 'lab', open: i === 0 },
       el('summary', {},
         el('b', { textContent: lab.title }),
         el('span', { className: 'when', textContent: shortDate(lab.date) }),
-        el('span', { className: `chip ${out ? 'warn' : 'taken'}`, textContent: out ? `${out} to ask the doctor about` : 'all in the usual range' }),
+        el('span', { className: `chip ${out ? 'warn' : 'taken'}`, textContent: out ? I18N.t(lang, `${out} बातें डॉक्टर से पूछनी हैं`, `${out} to ask the doctor about`) : I18N.t(lang, 'सब सामान्य सीमा में', 'all in the usual range') }),
         opts.onDelete ? el('button', { className: 'ghost small', type: 'button', textContent: 'Delete', onclick: (e) => { e.preventDefault(); opts.onDelete(lab); } }) : null),
       lab.note ? el('p', { className: 'docnote', textContent: `🩺 ${lab.note}` }) : null,
       opts.extra ? opts.extra(lab) : null,
-      opts.speak ? el('button', { className: 'ghost small', type: 'button', textContent: lang === 'hi' ? '🔊 सुनिए' : '🔊 Read aloud', onclick: read }) : null,
+      opts.speak ? el('button', { className: 'ghost small', type: 'button', textContent: I18N.t(lang, '🔊 सुनिए', '🔊 Read aloud'), onclick: read }) : null,
       ...lab.tests.map((t) => rangeBar(t, lang, opts.big)));
     container.append(box);
   });
   const repeated = Object.entries(history).filter(([, pts]) => pts.length > 1);
   if (repeated.length) {
-    container.append(el('h3', { className: 'sub', textContent: lang === 'hi' ? 'समय के साथ बदलाव' : 'How it changed over time' }),
+    container.append(el('h3', { className: 'sub', textContent: I18N.t(lang, 'समय के साथ बदलाव', 'How it changed over time') }),
       ...repeated.map(([name, pts]) => el('div', { className: 'trendbox' },
         el('strong', { textContent: name }),
         trendChart({ unit: pts[0].unit, w: 300, h: 110, series: [{ color: '#0f766e', points: pts }], refs: pts[0].high !== null ? [{ y: pts[0].high, label: `${pts[0].high}` }] : [] }))));

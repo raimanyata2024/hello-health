@@ -138,7 +138,7 @@ function loadPoseLibrary() {
 // `say(text)` speaks a correction; `busy()` says if the instruction voice is talking right now.
 async function startCoach(box, { lang, say, busy, hold = {} }) {
   // `hold` lets the caller cancel while the camera is still starting: hold.cancelled = true, then hold.release() switches the camera off at once.
-  const U = COACH_UI[lang]; const T = COACH_TEXT[lang];
+  const U = I18N.part('coachUi', lang, COACH_UI); const T = I18N.part('coach', lang, COACH_TEXT);
   const video = el('video', { autoplay: true, muted: true, playsInline: true, className: 'coachvideo' });
   video.muted = true; video.setAttribute('playsinline', '');
   const msg = el('div', { className: 'coachmsg', textContent: U.loading });

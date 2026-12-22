@@ -13,15 +13,16 @@ const EX_TEXT = {
 
 // Runs the routine inside `box`. `send(reason, minutes)` reports to the server. `onDone()` returns to the app.
 async function runExercise(box, { level, lang, send, onDone }) {
-  const X = EX_TEXT[lang];
+  const X = I18N.part('ex', lang, EX_TEXT);
+  const CH = I18N.part('cheers', lang, CHEERS);
   let routine;
   try { routine = await api(`/api/exercises?level=${level}&lang=${lang}`); } catch (e) { box.replaceChildren(el('p', { className: 'empty', textContent: e.message })); return () => {}; }
   const total = routine.seconds;
   let idx = 0; let left = 0; let spent = 0; let paused = false; let timer = null; let lineAt = 0; let dead = false; let cheered = [false, false]; let cheerN = Math.floor(Math.random() * 6);
-  let wantCam = false; let camOff = false; let coach = null; const hold = {}; const CU = COACH_UI[lang];
+  let wantCam = false; let camOff = false; let coach = null; const hold = {}; const CU = I18N.part('coachUi', lang, COACH_UI);
   const say = (t) => { if (!dead) speak(t, lang); };
   // Get the voice for every sentence ready while the person reads the list.
-  prewarmVoice([routine.safety, X.done, ...CHEERS[lang], ...routine.steps.flatMap((s) => [`${s.name}. ${s.lines[0]}`, ...s.lines.slice(1)])], lang);
+  prewarmVoice([routine.safety, X.done, ...CH, ...routine.steps.flatMap((s) => [`${s.name}. ${s.lines[0]}`, ...s.lines.slice(1)])], lang);
 
   let fig = null;
   const stopCam = () => { camOff = true; hold.cancelled = true; hold.release?.(); coach?.stop(); coach = null; }; // camOff also stops a camera that is still starting up
@@ -76,7 +77,7 @@ async function runExercise(box, { level, lang, send, onDone }) {
       if (want !== lineAt) { lineAt = want; line.textContent = s.lines[want]; say(s.lines[want]); }
       // between the instructions: after the 1st and 2nd line has been said, cheer the person on
       const el_ = s.seconds - left;
-      [0.62, 1.62].forEach((k, i) => { if (!cheered[i] && el_ >= Math.round(per * k) && el_ < per * (k + 0.38)) { cheered[i] = true; const c = CHEERS[lang][cheerN++ % CHEERS[lang].length]; cheer.textContent = `💪 ${c}`; say(c); setTimeout(() => { if (cheer.textContent.endsWith(c)) cheer.textContent = ''; }, 6000); } });
+      [0.62, 1.62].forEach((k, i) => { if (!cheered[i] && el_ >= Math.round(per * k) && el_ < per * (k + 0.38)) { cheered[i] = true; const c = CH[cheerN++ % CH.length]; cheer.textContent = `💪 ${c}`; say(c); setTimeout(() => { if (cheer.textContent.endsWith(c)) cheer.textContent = ''; }, 6000); } });
       count.textContent = Math.max(left, 0);
       bar.style.width = `${Math.min(100, (spent / total) * 100)}%`;
       if (left <= 0) next();

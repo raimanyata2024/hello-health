@@ -4,11 +4,13 @@ const q = new URLSearchParams(location.search);
 const ID = q.get('e');
 const TOKEN = q.get('t');
 let H = null;
-let lang = localStorage.getItem('elderLang') || '';
+let lang = I18N.isLang(localStorage.getItem('elderLang')) ? localStorage.getItem('elderLang') : '';
 let view = 'home';
 let cleanup = () => {};
 
-const t = (hi, en) => (lang === 'hi' ? hi : en);
+const t = (hi, en) => I18N.t(lang, hi, en);
+const tf = (hi, en, ...v) => I18N.tf(lang, hi, en, ...v);
+const setLang = (l) => { lang = l; localStorage.setItem('elderLang', lang); document.documentElement.lang = lang; };
 const eapi = (path, options = {}) => api(path, { ...options, headers: { 'Content-Type': 'application/json', 'x-elder-token': TOKEN } });
 const eget = (p) => eapi(p);
 const epost = (p, body) => eapi(p, { method: 'POST', body: JSON.stringify(body) });
@@ -26,11 +28,11 @@ function go(name) {
 $('back').onclick = () => go(GROUP[view] ? 'health' : 'home');
 $('menuBtn').onclick = () => document.body.classList.toggle('menu-open');
 $('helpBtn').onclick = () => { document.body.classList.remove('menu-open'); go('sos'); };
-$('langBtn').onclick = () => { lang = lang === 'hi' ? 'en' : 'hi'; localStorage.setItem('elderLang', lang); document.documentElement.lang = lang; go(view); };
+$('langBtn').onclick = () => go('settings');
 
 async function load() {
   H = await eget(`/api/elder/${ID}/home`);
-  if (!lang) lang = H.lang;
+  if (!lang) lang = I18N.norm(H.lang);
   document.documentElement.lang = lang;
 }
 
@@ -47,7 +49,7 @@ function setTitle(text) {
   $('title').textContent = text;
   $('back').hidden = NAV.some((n) => n[0] === view);
   $('backTxt').textContent = t('वापस', 'Back');
-  $('langBtn').textContent = lang === 'hi' ? 'English' : 'हिन्दी';
+  $('langBtn').textContent = I18N.langs.find((x) => x.code === lang)?.native || 'English';
   drawNav();
 }
 
@@ -59,7 +61,7 @@ const VIEWS = {
     const nextDose = H.timeline.find((x) => x.state === 'due' || x.state === 'upcoming');
     const next = H.followups[0];
     const ampm = (x) => { if (!x) return ''; const [h, m] = x.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? t('सुबह', 'am') : t('बाद', 'pm')}`; };
-    const dayWord = (f) => (f.daysLeft === 0 ? t('आज', 'today') : f.daysLeft === 1 ? t('कल', 'tomorrow') : new Date(`${f.date}T12:00:00`).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'short' }));
+    const dayWord = (f) => (f.daysLeft === 0 ? t('आज', 'today') : f.daysLeft === 1 ? t('कल', 'tomorrow') : new Date(`${f.date}T12:00:00`).toLocaleDateString(I18N.bcp(lang), { weekday: 'long', day: 'numeric', month: 'short' }));
     const D = DASH;
     const meds = S.meds || { total: 0, taken: 0, missed: 0 };
     const mins = S.exercise?.minutes || 0;
@@ -104,7 +106,7 @@ const VIEWS = {
 
     root.replaceChildren(
       el('div', { className: 'hh-head' }, D.avatar(H.name),
-        el('div', {}, el('h1', { textContent: `${D.greeting(lang)}, ${H.name} ${t('जी', 'ji')}!` }), el('p', { textContent: t('स्वस्थ रहिए, आप बहुत अच्छा कर रही हैं!', 'Stay healthy, you’re doing great!') })),
+        el('div', {}, el('h1', { textContent: `${D.greeting(lang)}, ${`${H.name} ${t('जी', 'ji')}`.trim()}!` }), el('p', { textContent: t('स्वस्थ रहिए, आप बहुत अच्छा कर रही हैं!', 'Stay healthy, you’re doing great!') })),
         el('div', { className: 'right' }, el('span', { className: 'hh-date' }, icon('calendar', 16), D.today(lang)),
           el('button', { className: 'hh-bell', type: 'button', ariaLabel: t('सूचना', 'Notifications'), onclick: () => (notes.length ? notes[0].scrollIntoView({ behavior: 'smooth' }) : null) }, icon('bell', 20), notes.length ? el('i', { className: 'dot' }) : null))),
       D.tiles(S, lang),
@@ -133,9 +135,7 @@ const VIEWS = {
     setTitle(t('सेटिंग', 'Settings'));
     root.replaceChildren(
       el('div', { className: 'card' }, el('h2', { textContent: t('भाषा', 'Language') }),
-        el('div', { className: 'row' },
-          rest('हिन्दी', () => { lang = 'hi'; localStorage.setItem('elderLang', lang); document.documentElement.lang = lang; go('settings'); }, lang === 'hi' ? 'big' : 'big alt'),
-          rest('English', () => { lang = 'en'; localStorage.setItem('elderLang', lang); document.documentElement.lang = lang; go('settings'); }, lang === 'en' ? 'big' : 'big alt'))),
+        el('div', { className: 'langlist' }, ...I18N.langs.map((l) => rest(l.native, () => { setLang(l.code); go('settings'); }, lang === l.code ? 'big' : 'big alt')))),
       el('div', { className: 'card' }, el('h2', { textContent: t('मेरा कोड', 'Signed in as') }), el('p', { textContent: H.name })),
       el('button', { className: 'leave', type: 'button', textContent: t('बाहर निकलें', 'Sign out'), onclick: () => { location.replace('/'); } }));
   },
@@ -145,12 +145,12 @@ const VIEWS = {
     const FOOD = { before_food: t('खाने से पहले', 'before food'), after_food: t('खाने के बाद', 'after food'), with_food: t('खाने के साथ', 'with food'), any: '' };
     root.replaceChildren(
       ...(H.meds.length ? H.meds.map((m) => {
-        const line = `${m.name}. ${m.purpose ? t(`यह ${m.purpose}।`, `This is ${m.purpose}.`) : ''} ${m.times.join(', ')} ${FOOD[m.food]}`;
+        const line = `${m.name}. ${m.purpose ? tf('यह {0}।', 'This is {0}.', m.purpose) : ''} ${m.times.join(', ')} ${FOOD[m.food]}`;
         return el('div', { className: 'card med' },
           el('div', { className: 'nm', textContent: m.name }),
-          m.purpose ? el('div', { className: 'why', textContent: t(`किसलिए: ${m.purpose}`, hasDeva(m.purpose) ? m.purpose : `For: ${m.purpose}`) }) : el('div', { className: 'muted', textContent: t('यह किसलिए है, डॉक्टर से पूछिए', 'Ask your doctor what it is for') }),
+          m.purpose ? el('div', { className: 'why', textContent: (lang === 'hi' ? `किसलिए: ${m.purpose}` : lang === 'en' || !hasDeva(m.purpose) ? tf('', 'For: {0}', m.purpose) : m.purpose) }) : el('div', { className: 'muted', textContent: t('यह किसलिए है, डॉक्टर से पूछिए', 'Ask your doctor what it is for') }),
           el('div', { textContent: `⏰ ${m.times.join(', ') || t('ज़रूरत पर', 'when needed')} ${FOOD[m.food] ? `· ${FOOD[m.food]}` : ''}` }),
-          m.looks && el('div', { className: 'muted', textContent: t(`दिखती है: ${m.looks}`, `Looks like: ${m.looks}`) }),
+          m.looks && el('div', { className: 'muted', textContent: tf('दिखती है: {0}', 'Looks like: {0}', m.looks) }),
           speakBtn(line));
       }) : [el('p', { className: 'empty', textContent: t('अभी कोई दवाई नहीं जुड़ी है', 'No medicines added yet') })]),
       el('p', { className: 'muted', textContent: t('दवाई बदलने के लिए डॉक्टर से पूछिए।', 'Please ask your doctor before changing any medicine.') }));
@@ -165,7 +165,7 @@ const VIEWS = {
 
   vitals() {
     setTitle(t('मेरा BP और शुगर', 'My BP and sugar'));
-    const sentence = (s) => s && el('div', { className: `card${s.ok ? '' : ' warnbox'}` }, el('h2', { textContent: s[lang] }), speakBtn(s[lang]));
+    const sentence = (s) => s && el('div', { className: `card${s.ok ? '' : ' warnbox'}` }, el('h2', { textContent: I18N.pick(s, lang) }), speakBtn(I18N.pick(s, lang)));
     const any = H.view.bp || H.view.sugar;
     root.replaceChildren(
       ...(any ? [sentence(H.view.bp), sentence(H.view.sugar)] : [el('p', { className: 'empty', textContent: t('अभी कोई नाप नहीं है। परिवार या डॉक्टर नाप जोड़ेंगे।', 'No readings yet. Your family or doctor will add them.') })]),
@@ -182,7 +182,7 @@ const VIEWS = {
       el('p', { className: 'sub', textContent: t(H.level === 'seated' ? 'कुर्सी पर बैठकर' : 'कुर्सी पकड़कर, खड़े होकर', H.level === 'seated' ? 'Sitting on a chair' : 'Standing, holding a chair') }),
       box,
       el('div', { className: 'card' }, el('h2', { textContent: t(`इस हफ़्ते ${H.exercise.days} दिन ✅`, `${H.exercise.days} days this week ✅`) }),
-        el('div', { className: 'week' }, ...days.map((d) => el('div', {}, el('b', { className: d.minutes ? 'on' : '', textContent: d.minutes ? '✓' : '' }), weekday(d.day))))));
+        el('div', { className: 'week' }, ...days.map((d) => el('div', {}, el('b', { className: d.minutes ? 'on' : '', textContent: d.minutes ? '✓' : '' }), new Date(`${d.day}T12:00:00`).toLocaleDateString(I18N.bcp(lang), { weekday: 'short' }))))));
     runExercise(box, { level: H.level, lang, send: (reason, minutes) => epost(`/api/elder/${ID}/exercise`, { minutes, stoppedReason: reason }).then(load), onDone: () => go('home') }).then((fn) => { cleanup = fn; });
   },
 
@@ -243,7 +243,7 @@ const VIEWS = {
     const mic = Recognition ? el('button', { className: 'big alt', type: 'button', textContent: t('🎙️ बोलिए', '🎙️ Speak'), onclick: () => listenOnce(lang, { onText: send }) }) : null;
     root.replaceChildren(chat, input, el('div', { className: 'row' }, mic, rest(t('भेजें', 'Send'), () => send(input.value))));
     input.onkeydown = (e) => { if (e.key === 'Enter') send(input.value); };
-    add('ai', t(`नमस्ते ${H.name} जी! आज आप क्या कर रहे थे?`, `Namaste ${H.name}! What have you been up to today?`));
+    add('ai', tf('नमस्ते {0} जी! आज आप क्या कर रहे थे?', 'Namaste {0}! What have you been up to today?', H.name));
     cleanup = () => speechSynthesis?.cancel();
   },
 
@@ -307,7 +307,7 @@ const VIEWS = {
         await epost(`/api/elder/${ID}/pain`, { region, level }).catch(() => {});
         out.replaceChildren(el('div', { className: 'card' }, el('h2', { textContent: level >= 4 ? t('परिवार को बता दिया गया है। अगर बहुत तेज़ है तो 108 पर फ़ोन कीजिए।', 'Your family has been told. If it is very strong, call 108.') : t('लिख लिया। डॉक्टर के लिए यह जानकारी काम आएगी।', 'Noted. This will help your doctor.') })));
       }), out);
-    eget('/api/regions').then((list) => regionBox.replaceChildren(...list.map((r) => el('button', { type: 'button', textContent: r[lang], onclick: (e) => { region = r.id; [...regionBox.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget)); } }))));
+    eget('/api/regions').then((list) => regionBox.replaceChildren(...list.map((r) => el('button', { type: 'button', textContent: I18N.pick(r, lang), onclick: (e) => { region = r.id; [...regionBox.children].forEach((b) => b.classList.toggle('on', b === e.currentTarget)); } }))));
   },
 
   sos() {

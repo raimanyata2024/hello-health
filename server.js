@@ -3,6 +3,7 @@ import express from 'express';
 import twilio from 'twilio';
 import { db, save, elderOf, firstElder, encryptionOn, reseal, pruneOld, RETENTION_DAYS } from './lib/store.js';
 import { voices, lines, digitsAsText } from './lib/script.js';
+import { normLang } from './lib/langs.js';
 import { speech, ttsReady } from './lib/tts.js';
 import { phoneReady, placeCall, keyOk, callKey } from './lib/twilio.js';
 import { findCall, startCall, finish, handleReply } from './lib/conversation.js';
@@ -114,7 +115,7 @@ app.post('/api/call-now', needFamily, async (req, res) => {
 app.post('/api/browser/start', limit(20), needFamily, (req, res) => {
   try {
     const elder = pickElder(req.body.elder);
-    const lang = req.body.lang === 'en' ? 'en' : 'hi';
+    const lang = normLang(req.body.lang) ;
     const call = startCall(elder, { time: nextDoseTime(elder), lang, mode: 'browser' });
     call.status = 'in_progress';
     save();
@@ -145,6 +146,11 @@ const fromTwilio = [
 const HINTS = {
   hi: { took: 'हाँ, नहीं, ले ली, नहीं ली, ठीक हूँ, चक्कर, दर्द', mood: 'ठीक हूँ, अच्छा, नहीं, चक्कर, दर्द, अकेला, नींद', yn: 'हाँ, नहीं, हो गई, अभी नहीं' },
   en: { took: 'yes, no, taken, not yet, fine, dizzy, pain', mood: 'fine, good, not well, dizzy, pain, lonely, sleep', yn: 'yes, no, done, not yet' },
+  bn: { took: 'হ্যাঁ, না, খেয়েছি, খাইনি, ভালো আছি, মাথা ঘোরা, ব্যথা', mood: 'ভালো, ভালো না, মাথা ঘোরা, ব্যথা, একা, ঘুম', yn: 'হ্যাঁ, না, হয়েছে, এখনও না' },
+  mr: { took: 'हो, नाही, घेतलं, घेतली नाही, बरा आहे, चक्कर, दुखतं', mood: 'बरं, बरं नाही, चक्कर, दुखतं, एकटं, झोप', yn: 'हो, नाही, झालं, अजून नाही' },
+  te: { took: 'అవును, లేదు, వేసుకున్నాను, వేసుకోలేదు, బాగున్నాను, తల తిరుగుతోంది, నొప్పి', mood: 'బాగుంది, బాగోలేదు, తల తిరుగుతోంది, నొప్పి, ఒంటరిగా, నిద్ర', yn: 'అవును, లేదు, అయింది, ఇంకా లేదు' },
+  ta: { took: 'ஆம், இல்லை, சாப்பிட்டேன், சாப்பிடவில்லை, நன்றாக இருக்கிறேன், தலை சுற்றல், வலி', mood: 'நன்றாக, சரியில்லை, தலை சுற்றல், வலி, தனிமை, தூக்கம்', yn: 'ஆம், இல்லை, முடிந்தது, இன்னும் இல்லை' },
+  gu: { took: 'હા, ના, લીધી, લીધી નથી, સારું છે, ચક્કર, દુખાવો', mood: 'સારું, સારું નથી, ચક્કર, દુખાવો, એકલું, ઊંઘ', yn: 'હા, ના, થઈ ગયું, હજી નથી' },
 };
 
 function twiml(res, call, say, done) {
@@ -154,7 +160,7 @@ function twiml(res, call, say, done) {
     response.say({ voice, language: twilioLang }, say);
     response.hangup();
   } else {
-    const hints = HINTS[call.lang];
+    const hints = HINTS[call.lang] || HINTS.en;
     const gather = response.gather({
       input: 'speech dtmf',
       numDigits: 1,

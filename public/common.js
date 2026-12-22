@@ -101,7 +101,7 @@ function bestBrowserVoice(code) {
 function browserSpeak(text, lang, done) {
   if (!window.speechSynthesis) return done();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  u.lang = I18N.bcp(lang);
   u.voice = bestBrowserVoice(u.lang);
   u.rate = 0.9;
   const timer = setTimeout(done, 3000 + text.length * 120); // some browsers never fire onend
@@ -136,7 +136,7 @@ function speak(text, lang) {
 function listenOnce(lang, { onText, onStart, onEnd }) {
   if (!Recognition) return () => {};
   const r = new Recognition();
-  r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  r.lang = I18N.bcp(lang);
   r.onresult = (e) => onText(e.results[0][0].transcript);
   r.onstart = () => onStart?.();
   r.onend = () => onEnd?.();

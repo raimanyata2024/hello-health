@@ -12,16 +12,21 @@ import { routineFor } from '../lib/exercises.js';
 import { notify } from '../lib/alerts.js';
 import { REGIONS, regionOf } from '../lib/pain.js';
 import { elderAuth, limit, text } from '../lib/auth.js';
+import { normLang } from '../lib/langs.js';
+import { REGION } from '../lib/i18n/view.js';
+import { P } from '../lib/i18n/index.js';
 
 export const router = express.Router();
 
+// A memory-book question in the elder's language (English if there is none).
+const memoryText = (qi, lang) => QUESTIONS[qi][lang] || P[lang]?.mem[qi] || QUESTIONS[qi].en;
+
 router.get('/exercises', (req, res) => {
   const level = req.query.level === 'standing' ? 'standing' : 'seated';
-  const lang = req.query.lang === 'en' ? 'en' : 'hi';
-  res.json(routineFor(level, lang));
+  res.json(routineFor(level, normLang(req.query.lang)));
 });
 
-router.get('/regions', (req, res) => res.json(REGIONS.map(({ id, hi, en }) => ({ id, hi, en }))));
+router.get('/regions', (req, res) => res.json(REGIONS.map(({ id, hi, en }) => ({ id, hi, en, ...Object.fromEntries(Object.entries(REGION).map(([l, v]) => [l, v[id]])) }))));
 
 router.get('/elder/:id/home', elderAuth, (req, res) => {
   const e = req.elder;
@@ -114,7 +119,7 @@ router.post('/elder/:id/chat', elderAuth, limit(40), async (req, res) => {
 router.get('/elder/:id/brain', elderAuth, (req, res) => {
   const lang = req.elder.lang;
   const game = gameFor(dayKey(new Date()));
-  res.json({ game: game.id, words: needsPhaseA(game) ? recallWords(game, lang) : null, question: askGame(game, lang, 'b').replace(/^(अब एक छोटा सा खेल। |Now a little game\. )/, '') });
+  res.json({ game: game.id, words: needsPhaseA(game) ? recallWords(game, lang) : null, question: askGame(game, lang, 'b').replace(/^(अब एक छोटा सा खेल। |Now a little game\. |এখন একটা ছোট খেলা। |आता एक छोटासा खेळ\. |ఇప్పుడు ఒక చిన్న ఆట\. |இப்போது ஒரு சிறிய விளையாட்டு\. |હવે એક નાની રમત\. )/, '') });
 });
 
 router.post('/elder/:id/brain', elderAuth, limit(30), (req, res) => {
@@ -131,7 +136,7 @@ router.get('/elder/:id/memory', elderAuth, (req, res) => {
   const e = req.elder;
   const done = new Set(e.memories.map((m) => m.qi));
   const qi = QUESTIONS.findIndex((_, i) => !done.has(i));
-  res.json(qi === -1 ? { question: null } : { qi, question: QUESTIONS[qi][e.lang] });
+  res.json(qi === -1 ? { question: null } : { qi, question: memoryText(qi, e.lang) });
 });
 
 router.post('/elder/:id/memory', elderAuth, limit(20), (req, res) => {
@@ -139,10 +144,10 @@ router.post('/elder/:id/memory', elderAuth, limit(20), (req, res) => {
   const qi = Number(req.body.qi);
   const answer = text(req.body.text, 600);
   if (!QUESTIONS[qi] || !answer) return res.status(400).json({ error: 'Tell your story first' });
-  const entry = { id: newId(), at: new Date().toISOString(), qi, question: QUESTIONS[qi], answer, lang: e.lang, title: '', chapter: '' };
+  const entry = { id: newId(), at: new Date().toISOString(), qi, question: { ...QUESTIONS[qi], ...Object.fromEntries(Object.entries(P).map(([l, v]) => [l, v.mem[qi]])) }, answer, lang: e.lang, title: '', chapter: '' };
   e.memories.push(entry);
   save();
-  tidyMemory(QUESTIONS[qi][e.lang], answer, e.lang).then((out) => {
+  tidyMemory(memoryText(qi, e.lang), answer, e.lang).then((out) => {
     if (out) { entry.title = out.title; entry.chapter = out.chapter; save(); }
   });
   res.json({ ok: true });
