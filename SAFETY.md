@@ -16,11 +16,13 @@ Hello Health! is a **reminder and awareness tool**, not a medical device. It doe
 | 10 | A crash during a save corrupts the record | Lost records | Save to a temporary file then swap in; one backup a day, 7 kept; save on shutdown | `lib/store.js` | `tests/storage.test.mjs` |
 | 11 | A demo visitor reaches a real person | Real message or call | Demo sessions are fenced to sample people; calls and messages for them are suppressed | `lib/auth.js` (`demoScope`), `lib/alerts.js` | `tests/api.test.mjs` |
 | 12 | Output is mistaken for medical advice | False reassurance | Reports say "a reminder summary, not medical advice"; conversation flags say "not a diagnosis" | `lib/stats.js` | read in the app |
+| 13 | The camera coach gives a wrong correction, or the camera is read as surveillance | Confusing advice; privacy worry | Optional and off by default; pose is read on the device by a bundled model and video is never recorded or uploaded (`connect-src 'self'`); a correction needs several seconds of the same slip and is never repeated within 30 s; it says only what to adjust, never a diagnosis, and the stop-if-pain rule stays | `public/poseCoach.js`, `public/exercise.js` | thresholds and both languages in `tests/coach.test.mjs`; live camera checked by hand |
 
 ## What this does not claim
 - No clinical trial has been run. The safeguards above are engineering controls, not evidence of clinical benefit.
 - Mood, loneliness and "conversation changed" are simple word cues meant to prompt a human, not validated scales.
 - The chair exercises have not been reviewed by a physiotherapist. Every routine starts with "stop at once if you feel pain, dizziness or breathlessness".
+- The camera form-check uses a general pose model. It can misjudge in poor light, with loose clothing, a cluttered background or a camera at a bad angle, and it checks simple things such as posture and range of movement. It has not been validated with older users.
 - Hindi speech recognition accuracy varies with accent and line quality. Keypad answers (1 yes, 2 no) work for the main questions.
 - Individual user accounts are not built yet; the family and doctor portals use shared PINs.
 

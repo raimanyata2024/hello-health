@@ -24,8 +24,10 @@ test('health check and public status carry nothing secret', async () => {
 test('browser protections are on every page', async () => {
   const r = await s.call('/');
   const csp = r.headers.get('content-security-policy');
-  assert.match(csp, /script-src 'self'(;|$)/);
-  assert.doesNotMatch(csp.split(';').find((p) => p.includes('script-src')), /unsafe-inline/);
+  // Own scripts only. 'wasm-unsafe-eval' is the one extra: it lets the on-device pose model (WebAssembly) run for the exercise camera.
+  assert.match(csp, /script-src 'self'( 'wasm-unsafe-eval')?(;|$)/);
+  assert.doesNotMatch(csp.split(';').find((p) => p.includes('script-src')), /'unsafe-inline'|'unsafe-eval'|https?:/);
+  assert.equal(r.headers.get('permissions-policy'), 'camera=(self), geolocation=(), microphone=(self)');
   assert.equal(r.headers.get('x-frame-options'), 'DENY');
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(r.headers.get('x-powered-by'), null);

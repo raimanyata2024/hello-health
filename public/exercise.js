@@ -18,18 +18,21 @@ async function runExercise(box, { level, lang, send, onDone }) {
   try { routine = await api(`/api/exercises?level=${level}&lang=${lang}`); } catch (e) { box.replaceChildren(el('p', { className: 'empty', textContent: e.message })); return () => {}; }
   const total = routine.seconds;
   let idx = 0; let left = 0; let spent = 0; let paused = false; let timer = null; let lineAt = 0; let dead = false; let cheered = [false, false]; let cheerN = Math.floor(Math.random() * 6);
+  let wantCam = false; let camOff = false; let coach = null; const hold = {}; const CU = COACH_UI[lang];
   const say = (t) => { if (!dead) speak(t, lang); };
   // Get the voice for every sentence ready while the person reads the list.
   prewarmVoice([routine.safety, X.done, ...CHEERS[lang], ...routine.steps.flatMap((s) => [`${s.name}. ${s.lines[0]}`, ...s.lines.slice(1)])], lang);
 
   let fig = null;
-  const cleanup = () => { dead = true; clearInterval(timer); speechSynthesis?.cancel(); fig?.destroy(); };
+  const stopCam = () => { camOff = true; hold.cancelled = true; hold.release?.(); coach?.stop(); coach = null; }; // camOff also stops a camera that is still starting up
+  const cleanup = () => { dead = true; clearInterval(timer); speechSynthesis?.cancel(); fig?.destroy(); stopCam(); };
 
   function intro() {
     box.replaceChildren(
       el('div', { className: 'safety', textContent: `⚠️ ${routine.safety}` }),
       el('p', { className: 'muted', textContent: `${routine.steps.length} ${X.step} · 10 ${X.minutes}` }),
       el('ol', { className: 'muted' }, ...routine.steps.map((s) => el('li', { textContent: s.name }))),
+      navigator.mediaDevices?.getUserMedia ? el('label', { className: 'camopt' }, el('input', { type: 'checkbox', onchange: (e) => { wantCam = e.target.checked; } }), el('span', {}, el('b', { textContent: CU.toggle }), el('small', { textContent: CU.note }))) : null,
       el('button', { className: 'big', style: 'width:100%', textContent: X.start, onclick: () => { say(routine.safety); setTimeout(() => begin(), 200); } }));
   }
 
@@ -46,13 +49,16 @@ async function runExercise(box, { level, lang, send, onDone }) {
     const counter = el('div', { className: 'muted' });
     const cheer = el('div', { className: 'cheer' });
     stage.append(counter, name, count, line, cheer);
-    box.replaceChildren(stage, el('div', { className: 'progress' }, bar),
+    const camBox = el('div', { className: 'coach' });
+    camBox.hidden = !wantCam;
+    box.replaceChildren(stage, camBox, el('div', { className: 'progress' }, bar),
       el('div', { className: 'row' }, pauseBtn, el('button', { className: 'big alt', textContent: X.next, onclick: () => next() })),
       el('button', { className: 'ghost', style: 'width:100%', textContent: X.stop, onclick: () => halt() }));
 
     const show = () => {
       const s = routine.steps[idx];
       fig.set(s.id, s.seconds);
+      coach?.setStep(s.id);
       counter.textContent = `${idx + 1} ${X.of} ${routine.steps.length}`;
       name.textContent = s.name;
       line.textContent = s.lines[0];
@@ -80,14 +86,20 @@ async function runExercise(box, { level, lang, send, onDone }) {
       if (idx >= routine.steps.length) return finish();
       show();
     }
-    pauseBtn.onclick = () => { paused = !paused; fig.pause(paused); pauseBtn.textContent = paused ? X.resume : X.pause; if (paused) speechSynthesis?.cancel(); };
+    pauseBtn.onclick = () => { paused = !paused; coach?.pause(paused); fig.pause(paused); pauseBtn.textContent = paused ? X.resume : X.pause; if (paused) speechSynthesis?.cancel(); };
     show();
     count.textContent = left;
     timer = setInterval(tick, 1000);
+    if (wantCam) {
+      // The exercise starts at once; the camera joins as soon as it is ready. If it is refused, the exercise just goes on.
+      startCoach(camBox, { lang, hold, say: (t) => say(t), busy: () => !!voiceAudio || !!speechSynthesis?.speaking })
+        .then((c) => { if (dead || camOff) return c.stop(); coach = c; c.setStep(routine.steps[idx].id); if (!paused) c.go(); })
+        .catch(() => { if (!camOff) camBox.replaceChildren(el('p', { className: 'muted', textContent: CU.denied })); });
+    }
   }
 
   async function finish() {
-    clearInterval(timer);
+    clearInterval(timer); stopCam();
     const mins = Math.max(1, Math.round(spent / 60));
     say(X.done);
     try { await send('', mins); } catch { /* shown below anyway */ }
@@ -95,7 +107,7 @@ async function runExercise(box, { level, lang, send, onDone }) {
   }
 
   function halt() {
-    paused = true; clearInterval(timer); speechSynthesis?.cancel();
+    paused = true; clearInterval(timer); speechSynthesis?.cancel(); stopCam();
     const mins = Math.round(spent / 60);
     const pick = async (reason) => {
       try { await send(reason, mins); } catch { /* ignore */ }

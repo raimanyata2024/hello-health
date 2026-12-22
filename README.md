@@ -34,7 +34,7 @@ Older people in India often live with several conditions, tablets from more than
 | | |
 |---|---|
 | 📞 **A caring daily call** | Reminds each medicine and what it is for, asks about side effects, mood and sleep, whether they exercised, and plays a one-minute word game. Hindi or English, spoken or keypad. No app, no typing. |
-| 🧘 **Exercise they can follow** | An animated person leads a gentle 10-minute chair routine with a big timer and spoken steps. The elder simply copies along. |
+| 🧘 **Exercise they can follow** | An animated person leads a gentle 10-minute chair routine with a big timer and spoken steps. The elder simply copies along. Optionally, the camera watches their form and says, in their language, what to adjust ("sit straighter", "raise both arms together"). It runs on the phone itself: nothing is recorded or uploaded. |
 | 👨‍👩‍👧 **The family knows everything** | A missed call or skipped dose alerts them at once. They see daily mood, medicines taken with dosage, side effects after a new tablet, lab reports in plain words, and each doctor visit. |
 | 🩺 **The doctor sees the same picture** | One dashboard for every patient: mood, medicines, dosage, side effects and flags. A work queue holds scanned reports, decisions and appointments. The doctor never sees call recordings. |
 | 🧪 **Lab reports, read and checked** | A photo of a report is read by AI, but it reaches the family and the patient only **after the doctor confirms** it. Hard-to-read values are flagged. |
