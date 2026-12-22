@@ -1,5 +1,14 @@
 // Bengali (বাংলা) for the elder screens. Written by the team's AI assistant: have a Bengali speaker read it before real use.
 I18N.tr.bn = {
+  "No internet. Showing your saved information.": "ইন্টারনেট নেই। আপনার সেভ করা তথ্য দেখানো হচ্ছে।",
+  "Saved on this phone: {0}. They will be sent when the internet is back.": "এই ফোনে {0}টি উত্তর সেভ আছে। ইন্টারনেট এলেই পাঠানো হবে।",
+  "Your saved answers were sent.": "সেভ করা উত্তরগুলো পাঠানো হয়েছে।",
+  "This needs the internet. Please try again later.": "এর জন্য ইন্টারনেট লাগবে। একটু পরে আবার চেষ্টা করুন।",
+  "No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:": "ইন্টারনেট নেই। আপনার সাহায্যের অনুরোধ সেভ আছে, ইন্টারনেট এলেই পরিবারকে পাঠানো হবে। এখনই ফোন করুন:",
+  "The message could not be sent. Please call now:": "খবর পাঠানো যায়নি। এখনই ফোন করুন:",
+  "Install on this phone": "এই ফোনে অ্যাপ হিসেবে রাখুন",
+  "It also opens without internet.": "ইন্টারনেট ছাড়াও খুলবে।",
+  "Install": "অ্যাপ বসান",
   'How it changed over time': 'সময়ের সঙ্গে কীভাবে বদলেছে',
   '# to ask the doctor about': '# টি বিষয় ডাক্তারকে জিজ্ঞেস করার আছে', 'all in the usual range': 'সব স্বাভাবিক সীমার মধ্যে',
   '🔊 Read aloud': '🔊 শুনুন', 'Need Help? Call Us': 'সাহায্য লাগবে? এখানে চাপুন', Back: 'ফিরে যান', 'My Health Home': 'আমার স্বাস্থ্যের হোম', am: 'AM', pm: 'PM',

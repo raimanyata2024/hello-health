@@ -5,6 +5,7 @@ import { db, save, newId, callsOf } from '../lib/store.js';
 import { workQueue, inboxFor } from '../lib/inbox.js';
 import { computeStats, historySeries, visitPrep, dayKey, today, apptStatus } from '../lib/stats.js';
 import { notify, notifyDoctors, familyNames } from '../lib/alerts.js';
+import { LIBRARY, routine, planWorks, cleanIds } from '../lib/exercises.js';
 import { roleOf, isDemo, needDoctor, needFamily, withElder, text, TIME, DATE } from '../lib/auth.js';
 
 export const router = express.Router();
@@ -36,6 +37,37 @@ router.post('/doctor/reviews/undo', needDoctor, (req, res) => {
   e.reviews = e.reviews.filter((r) => r.key !== req.body.key);
   save();
   res.json({ ok: true });
+});
+
+// ---- exercises: the doctor takes movements out of a patient's daily routine or puts others in ----
+// The list to choose from, and what today's routine is for this patient (with and without the doctor's changes).
+router.get('/elders/:id/exercise-plan', needFamily, withElder, (req, res) => {
+  const e = req.elder;
+  const plan = e.exercisePlan || {};
+  const level = ['seated', 'standing'].includes(req.query.level) ? req.query.level : e.level;
+  const pick = (list) => list.map((x) => ({ id: x.id, anim: x.anim, level: x.level, seconds: x.seconds, name: x.name }));
+  const day = new Date().getDay();
+  res.json({
+    level,
+    plan: { add: plan.add || [], remove: plan.remove || [] },
+    library: LIBRARY,
+    base: pick(routine(level, day)), // today's routine before any change by the doctor
+    today: pick(routine(level, day, plan)),
+  });
+});
+
+router.put('/elders/:id/exercise-plan', needDoctor, withElder, async (req, res) => {
+  const e = req.elder;
+  const level = ['seated', 'standing'].includes(req.body.level) ? req.body.level : e.level;
+  const remove = cleanIds(req.body.remove);
+  const add = cleanIds(req.body.add).filter((id) => !remove.includes(id));
+  if (!planWorks(level, { add, remove })) return res.status(400).json({ error: 'Keep at least one movement between the breathing parts' });
+  const before = routine(e.level, new Date().getDay(), e.exercisePlan || {}).map((x) => x.id);
+  e.level = level;
+  e.exercisePlan = { add, remove, at: new Date().toISOString(), by: 'doctor' };
+  const after = routine(e.level, new Date().getDay(), e.exercisePlan).map((x) => x.id);
+  save();
+  res.json({ ok: true, changed: before.join() !== after.join(), today: after.length });
 });
 
 // ---- history for the charts: 7, 30 or 90 days ----

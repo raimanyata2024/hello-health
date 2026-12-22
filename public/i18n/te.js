@@ -1,5 +1,14 @@
 // Telugu (తెలుగు) for the elder screens. Written by the team's AI assistant: have a Telugu speaker read it before real use.
 I18N.tr.te = {
+  "No internet. Showing your saved information.": "ఇంటర్నెట్ లేదు. మీరు సేవ్ చేసిన సమాచారం చూపిస్తున్నాం.",
+  "Saved on this phone: {0}. They will be sent when the internet is back.": "ఈ ఫోన్‌లో {0} సమాధానాలు సేవ్ అయ్యాయి. ఇంటర్నెట్ రాగానే పంపబడతాయి.",
+  "Your saved answers were sent.": "సేవ్ చేసిన సమాధానాలు పంపబడ్డాయి.",
+  "This needs the internet. Please try again later.": "దీనికి ఇంటర్నెట్ కావాలి. కొంతసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+  "No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:": "ఇంటర్నెట్ లేదు. మీ సహాయ అభ్యర్థన సేవ్ అయింది, ఇంటర్నెట్ రాగానే కుటుంబానికి వెళ్తుంది. ఇప్పుడే ఫోన్ చేయండి:",
+  "The message could not be sent. Please call now:": "సందేశం వెళ్లలేదు. ఇప్పుడే ఫోన్ చేయండి:",
+  "Install on this phone": "ఈ ఫోన్‌లో యాప్‌లా ఉంచండి",
+  "It also opens without internet.": "ఇంటర్నెట్ లేకపోయినా తెరుచుకుంటుంది.",
+  "Install": "యాప్ ఇన్‌స్టాల్ చేయండి",
   'How it changed over time': 'కాలక్రమేణా ఎలా మారింది',
   '# to ask the doctor about': 'డాక్టర్‌ను అడగాల్సినవి #', 'all in the usual range': 'అన్నీ సాధారణ పరిధిలో ఉన్నాయి',
   '🔊 Read aloud': '🔊 వినండి', 'Need Help? Call Us': 'సహాయం కావాలా? ఇక్కడ నొక్కండి', Back: 'వెనక్కి', 'My Health Home': 'నా ఆరోగ్యం హోమ్', am: 'AM', pm: 'PM',

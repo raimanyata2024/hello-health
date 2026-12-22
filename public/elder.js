@@ -1,8 +1,10 @@
 // The elder's own screen. Big buttons, Hindi or English, everything can be read aloud.
 // They can only add their own answers here. Medicines, reports and settings are changed by family and the doctor.
 const q = new URLSearchParams(location.search);
-const ID = q.get('e');
-const TOKEN = q.get('t');
+// The private link carries the person and a code. It is kept on this phone, so the installed app opens with no link and no internet.
+if (q.get('e') && q.get('t')) OFFLINE.remember(q.get('e'), q.get('t'));
+const ID = q.get('e') || OFFLINE.remembered()?.e;
+const TOKEN = q.get('t') || OFFLINE.remembered()?.t;
 let H = null;
 let lang = I18N.isLang(localStorage.getItem('elderLang')) ? localStorage.getItem('elderLang') : '';
 let view = 'home';
@@ -12,8 +14,37 @@ const t = (hi, en) => I18N.t(lang, hi, en);
 const tf = (hi, en, ...v) => I18N.tf(lang, hi, en, ...v);
 const setLang = (l) => { lang = l; localStorage.setItem('elderLang', lang); document.documentElement.lang = lang; };
 const eapi = (path, options = {}) => api(path, { ...options, headers: { 'Content-Type': 'application/json', 'x-elder-token': TOKEN } });
-const eget = (p) => eapi(p);
-const epost = (p, body) => eapi(p, { method: 'POST', body: JSON.stringify(body) });
+const noNet = () => new Error(t('इंटरनेट की ज़रूरत है। थोड़ी देर बाद फिर कोशिश कीजिए।', 'This needs the internet. Please try again later.'));
+const eget = (p) => eapi(p).catch((e) => { throw OFFLINE.isNetworkError(e) ? noNet() : e; });
+// With no internet, a mood, pain, exercise or help answer is saved on the phone and sent later with its real time.
+const SAVEABLE = /\/(mood|pain|exercise|sos)$/;
+const epost = (p, body) => eapi(p, { method: 'POST', body: JSON.stringify(body) }).catch((e) => {
+  if (!OFFLINE.isNetworkError(e)) throw e;
+  if (!SAVEABLE.test(p)) throw noNet();
+  OFFLINE.add(ID, p, body);
+  if (/exercise$/.test(p) && H?.snap && body.minutes > 0) { H.snap.exercise = { ...(H.snap.exercise || {}), done: true }; OFFLINE.keep(ID, H); }
+  updateBar();
+  return { ok: true, queued: true };
+});
+
+// The strip at the top: no internet, answers waiting, answers just sent.
+let stale = false;
+let flash = '';
+function updateBar() {
+  const bar = $('offlineBar');
+  const n = OFFLINE.pending(ID);
+  const parts = [];
+  if (stale || navigator.onLine === false) parts.push(t('इंटरनेट नहीं है। आपकी सहेजी हुई जानकारी दिख रही है।', 'No internet. Showing your saved information.'));
+  if (n) parts.push(tf('इस फ़ोन में {0} जवाब सहेजे हैं। इंटरनेट आते ही भेज दिए जाएँगे।', 'Saved on this phone: {0}. They will be sent when the internet is back.', n));
+  if (flash) parts.push(flash);
+  bar.hidden = !parts.length;
+  bar.textContent = parts.join(' ');
+}
+async function syncSaved() {
+  if (!OFFLINE.pending(ID)) return;
+  const sent = await OFFLINE.flush(ID, (path, body) => eapi(path, { method: 'POST', body: JSON.stringify(body) }));
+  if (sent) { flash = t('सहेजे हुए जवाब भेज दिए गए।', 'Your saved answers were sent.'); setTimeout(() => { flash = ''; updateBar(); }, 8000); }
+}
 const root = $('view');
 const speakBtn = (text) => el('button', { className: 'ghost small', type: 'button', textContent: t('🔊 सुनिए', '🔊 Read aloud'), onclick: () => speak(text, lang) });
 const rest = (label, onclick, cls = 'big') => el('button', { className: cls, type: 'button', textContent: label, onclick });
@@ -31,7 +62,19 @@ $('helpBtn').onclick = () => { document.body.classList.remove('menu-open'); go('
 $('langBtn').onclick = () => go('settings');
 
 async function load() {
-  H = await eget(`/api/elder/${ID}/home`);
+  await syncSaved().catch(() => {});
+  try {
+    H = await eapi(`/api/elder/${ID}/home`);
+    OFFLINE.keep(ID, H);
+    stale = false;
+  } catch (e) {
+    // No internet: show what was saved the last time it worked.
+    const kept = OFFLINE.isNetworkError(e) ? OFFLINE.kept(ID) : null;
+    if (!kept) throw e;
+    H = kept.data;
+    stale = true;
+  }
+  updateBar();
   if (!lang) lang = I18N.norm(H.lang);
   document.documentElement.lang = lang;
 }
@@ -51,6 +94,7 @@ function setTitle(text) {
   $('backTxt').textContent = t('वापस', 'Back');
   $('langBtn').textContent = I18N.langs.find((x) => x.code === lang)?.native || 'English';
   drawNav();
+  updateBar();
 }
 
 const VIEWS = {
@@ -136,8 +180,9 @@ const VIEWS = {
     root.replaceChildren(
       el('div', { className: 'card' }, el('h2', { textContent: t('भाषा', 'Language') }),
         el('div', { className: 'langlist' }, ...I18N.langs.map((l) => rest(l.native, () => { setLang(l.code); go('settings'); }, lang === l.code ? 'big' : 'big alt')))),
+      ...(OFFLINE.canInstall() ? [el('div', { className: 'card' }, el('h2', { textContent: t('इस फ़ोन पर ऐप की तरह रखें', 'Install on this phone') }), el('p', { textContent: t('बिना इंटरनेट भी खुलेगा।', 'It also opens without internet.') }), rest(t('ऐप लगाएँ', 'Install'), () => OFFLINE.install().then(() => go('settings'))))] : []),
       el('div', { className: 'card' }, el('h2', { textContent: t('मेरा कोड', 'Signed in as') }), el('p', { textContent: H.name })),
-      el('button', { className: 'leave', type: 'button', textContent: t('बाहर निकलें', 'Sign out'), onclick: () => { location.replace('/'); } }));
+      el('button', { className: 'leave', type: 'button', textContent: t('बाहर निकलें', 'Sign out'), onclick: () => { ['hhElder', 'hhQueue', `hhHome:${ID}`].forEach((k) => localStorage.removeItem(k)); location.replace('/'); } }));
   },
 
   meds() {
@@ -183,7 +228,7 @@ const VIEWS = {
       box,
       el('div', { className: 'card' }, el('h2', { textContent: t(`इस हफ़्ते ${H.exercise.days} दिन ✅`, `${H.exercise.days} days this week ✅`) }),
         el('div', { className: 'week' }, ...days.map((d) => el('div', {}, el('b', { className: d.minutes ? 'on' : '', textContent: d.minutes ? '✓' : '' }), new Date(`${d.day}T12:00:00`).toLocaleDateString(I18N.bcp(lang), { weekday: 'short' }))))));
-    runExercise(box, { level: H.level, lang, send: (reason, minutes) => epost(`/api/elder/${ID}/exercise`, { minutes, stoppedReason: reason }).then(load), onDone: () => go('home') }).then((fn) => { cleanup = fn; });
+    runExercise(box, { level: H.level, plan: H.exercisePlan, lang, send: (reason, minutes) => epost(`/api/elder/${ID}/exercise`, { minutes, stoppedReason: reason }).then(load), onDone: () => go('home') }).then((fn) => { cleanup = fn; });
   },
 
   mood() {
@@ -318,9 +363,17 @@ const VIEWS = {
       rest(t('🆘 हाँ, मदद भेजें', '🆘 Yes, send help'), async (e) => {
         e.currentTarget.disabled = true;
         const pos = await new Promise((res) => (navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => res(p.coords), () => res(null), { timeout: 4000 }) : res(null)));
-        try { await epost(`/api/elder/${ID}/sos`, pos ? { lat: pos.latitude, lon: pos.longitude } : {}); } catch { /* shown below */ }
-        out.replaceChildren(el('div', { className: 'card' }, el('h2', { textContent: t('परिवार को खबर दे दी गई है।', 'Your family has been told.') }), el('p', { textContent: t('अगर बहुत ज़रूरी है तो अभी 108 पर फ़ोन कीजिए।', 'If it is very urgent, call 108 now.') })), el('a', { className: 'big', href: 'tel:108', style: 'display:block;text-decoration:none', textContent: t('📞 108 पर फ़ोन करें', '📞 Call 108') }));
-        speak(t('परिवार को खबर दे दी गई है', 'Your family has been told'), lang);
+        const sent = await epost(`/api/elder/${ID}/sos`, pos ? { lat: pos.latitude, lon: pos.longitude } : {}).catch(() => null);
+        // Be honest: with no internet the family has NOT been told yet. The request is saved, and a phone call is offered right now.
+        const told = sent && !sent.queued;
+        const headline = told ? t('परिवार को खबर दे दी गई है।', 'Your family has been told.')
+          : sent ? t('इंटरनेट नहीं है। आपकी मदद की माँग सहेज ली गई है, इंटरनेट आते ही परिवार को भेज दी जाएगी। अभी फ़ोन कीजिए:', 'No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:')
+          : t('खबर नहीं जा सकी। अभी फ़ोन कीजिए:', 'The message could not be sent. Please call now:');
+        const call = (href, label) => el('a', { className: 'big', href, style: 'display:block;text-decoration:none', textContent: label });
+        out.replaceChildren(el('div', { className: 'card' }, el('h2', { textContent: headline }), told && el('p', { textContent: t('अगर बहुत ज़रूरी है तो अभी 108 पर फ़ोन कीजिए।', 'If it is very urgent, call 108 now.') })),
+          call('tel:108', t('📞 108 पर फ़ोन करें', '📞 Call 108')),
+          ...(told ? [] : (H.family || []).map((c) => call(`tel:${c.phone}`, `📞 ${c.name}`))));
+        speak(headline, lang);
       }, 'sos'),
       rest(t('नहीं, वापस जाएँ', 'No, go back'), () => go('home'), 'big alt'), out));
   },
@@ -331,6 +384,11 @@ function render() { (VIEWS[view] || VIEWS.home)(); }
 (async () => {
   const back = () => el('a', { className: 'big', href: '/?role=elder', style: 'display:block;text-align:center;text-decoration:none', textContent: 'कोड डालिए · Enter your code' });
   if (!ID || !TOKEN) { root.replaceChildren(el('p', { className: 'empty', textContent: 'यह लिंक पूरा नहीं है। This link is not complete.' }), back()); return; }
+  window.addEventListener('offline', updateBar);
+  window.addEventListener('online', async () => { await load().catch(() => {}); if (view === 'home') render(); });
+  OFFLINE.onChange(() => { if (view === 'settings') render(); });
+  // A weak line can drop without the phone noticing: try again every minute while something is waiting.
+  setInterval(() => { if (stale || OFFLINE.pending(ID)) load().then(() => { if (view === 'home') render(); }).catch(() => {}); }, 60000);
   try { await load(); } catch (e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'यह लिंक काम नहीं करता। This link does not work. Please use your 4-digit code or ask your family for a new link.' }), back()); return; }
   render();
 })();

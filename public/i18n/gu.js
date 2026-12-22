@@ -1,5 +1,14 @@
 // Gujarati (ગુજરાતી) for the elder screens. Written by the team's AI assistant: have a Gujarati speaker read it before real use.
 I18N.tr.gu = {
+  "No internet. Showing your saved information.": "ઇન્ટરનેટ નથી. તમે સેવ કરેલી માહિતી બતાવાઈ રહી છે.",
+  "Saved on this phone: {0}. They will be sent when the internet is back.": "આ ફોનમાં {0} જવાબ સેવ છે. ઇન્ટરનેટ આવતાં જ મોકલાશે.",
+  "Your saved answers were sent.": "સેવ કરેલા જવાબ મોકલાઈ ગયા.",
+  "This needs the internet. Please try again later.": "આ માટે ઇન્ટરનેટ જોઈએ. થોડી વાર પછી ફરી પ્રયત્ન કરો.",
+  "No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:": "ઇન્ટરનેટ નથી. તમારી મદદની વિનંતી સેવ છે, ઇન્ટરનેટ આવતાં જ પરિવારને મોકલાશે. હમણાં જ ફોન કરો:",
+  "The message could not be sent. Please call now:": "સંદેશ મોકલી શકાયો નહીં. હમણાં જ ફોન કરો:",
+  "Install on this phone": "આ ફોન પર એપની જેમ રાખો",
+  "It also opens without internet.": "ઇન્ટરનેટ વગર પણ ખુલશે.",
+  "Install": "એપ લગાવો",
   'How it changed over time': 'સમય સાથે કેવો બદલાવ આવ્યો',
   '# to ask the doctor about': 'ડૉક્ટરને પૂછવા જેવી # વાતો', 'all in the usual range': 'બધું સામાન્ય મર્યાદામાં',
   '🔊 Read aloud': '🔊 સાંભળો', 'Need Help? Call Us': 'મદદ જોઈએ? અહીં દબાવો', Back: 'પાછળ', 'My Health Home': 'મારા આરોગ્યનું હોમ', am: 'AM', pm: 'PM',

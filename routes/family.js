@@ -28,7 +28,7 @@ const ROLES = ['family', 'neighbour', 'doctor'];
 function publicElder(e, role) {
   const staff = role === 'family' || role === 'doctor';
   return {
-    id: e.id, name: e.name, lang: e.lang, age: e.age, town: e.town, level: e.level, demo: Boolean(e.demo), consent: e.consent,
+    id: e.id, name: e.name, lang: e.lang, age: e.age, town: e.town, level: e.level, exercisePlan: e.exercisePlan, demo: Boolean(e.demo), consent: e.consent,
     profile: e.profile, ranges: e.ranges, meds: e.meds, followups: e.followups, instructions: e.instructions.slice(-30), notes: e.notes.slice(-5), questions: e.questions,
     pains: e.pains.slice(-20), memories: e.memories, brain: e.brain.slice(-30), sideEffects: e.sideEffects.slice(-10),
     weatherOverride: e.weatherOverride || '',

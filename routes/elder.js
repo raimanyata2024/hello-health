@@ -8,13 +8,19 @@ import { companionReply } from '../lib/claude.js';
 import { gameFor, ask as askGame, score as scoreGame, praise, needsPhaseA, recallWords } from '../lib/brain.js';
 import { QUESTIONS } from '../lib/memories.js';
 import { tidyMemory } from '../lib/claude.js';
-import { routineFor } from '../lib/exercises.js';
+import { routineFor, cleanIds } from '../lib/exercises.js';
 import { notify } from '../lib/alerts.js';
 import { REGIONS, regionOf } from '../lib/pain.js';
 import { elderAuth, limit, text } from '../lib/auth.js';
 import { normLang } from '../lib/langs.js';
 import { REGION } from '../lib/i18n/view.js';
 import { P } from '../lib/i18n/index.js';
+
+// An answer given with no internet is sent later with the time it was really given. Only believe a time from the last 3 days.
+const stampOf = (req) => {
+  const t = Date.parse(req.body?.at);
+  return Number.isFinite(t) && t <= Date.now() + 5 * 60 * 1000 && Date.now() - t < 72 * 3600 * 1000 ? new Date(t) : new Date();
+};
 
 export const router = express.Router();
 
@@ -23,7 +29,9 @@ const memoryText = (qi, lang) => QUESTIONS[qi][lang] || P[lang]?.mem[qi] || QUES
 
 router.get('/exercises', (req, res) => {
   const level = req.query.level === 'standing' ? 'standing' : 'seated';
-  res.json(routineFor(level, normLang(req.query.lang)));
+  // `add` and `remove` carry the doctor's changes for this patient. Only real exercise names are used.
+  const ids = (v) => cleanIds(String(v || '').split(','));
+  res.json(routineFor(level, normLang(req.query.lang), undefined, { add: ids(req.query.add), remove: ids(req.query.remove) }));
 });
 
 router.get('/regions', (req, res) => res.json(REGIONS.map(({ id, hi, en }) => ({ id, hi, en, ...Object.fromEntries(Object.entries(REGION).map(([l, v]) => [l, v[id]])) }))));
@@ -34,7 +42,7 @@ router.get('/elder/:id/home', elderAuth, (req, res) => {
   const s = computeStats(e, calls);
   const note = e.notes[e.notes.length - 1] || null;
   res.json({
-    name: e.name, lang: e.lang, level: e.level,
+    name: e.name, lang: e.lang, level: e.level, exercisePlan: { add: e.exercisePlan?.add || [], remove: e.exercisePlan?.remove || [] },
     meds: e.meds.map((m) => ({ name: m.name, dose: m.dose, times: m.times, food: m.food, looks: m.looks, purpose: m.purpose })),
     timeline: s.timeline,
     streak: s.streak,
@@ -46,6 +54,8 @@ router.get('/elder/:id/home', elderAuth, (req, res) => {
     followups: s.followups,
     instructions: e.instructions.filter((i) => i.status === 'active').slice(-5).map((i) => ({ id: i.id, text: i.text, at: i.at })),
     note: note && { text: note.text, at: note.at },
+    // Their own family's numbers, so the help screen can still offer a phone call when there is no internet.
+    family: (e.contacts || []).filter((c) => c.role === 'family' && c.phone).slice(0, 3).map((c) => ({ name: c.name, phone: c.phone })),
     exercise: s.exercise,
     memories: e.memories.length,
     today: dayKey(new Date()),
@@ -58,7 +68,8 @@ router.post('/elder/:id/mood', elderAuth, limit(30), (req, res) => {
   const e = req.elder;
   const mood = Math.min(5, Math.max(1, Math.round(Number(req.body.mood)) || 3));
   const sleep = ['good', 'poor'].includes(req.body.sleep) ? req.body.sleep : 'unknown';
-  e.moods.push({ id: newId(), at: new Date().toISOString(), date: dayKey(new Date()), mood, sleep, lonely: false, distress: false, source: 'app' });
+  const when = stampOf(req);
+  e.moods.push({ id: newId(), at: when.toISOString(), date: dayKey(when), mood, sleep, lonely: false, distress: false, source: 'app' });
   save();
   if (mood === 1) notify(e, `💛 Hello Health: ${e.name} marked feeling very low today. A call or visit would help.`, { severity: 'high', kind: 'mood' });
   res.json({ ok: true });
@@ -69,7 +80,7 @@ router.post('/elder/:id/pain', elderAuth, limit(30), (req, res) => {
   const region = regionOf(req.body.region);
   if (!region) return res.status(400).json({ error: 'Choose where it hurts' });
   const level = Math.min(5, Math.max(1, Math.round(Number(req.body.level)) || 2));
-  e.pains.push({ id: newId(), at: new Date().toISOString(), region: region.id, level, source: 'app' });
+  e.pains.push({ id: newId(), at: stampOf(req).toISOString(), region: region.id, level, source: 'app' });
   save();
   if (level >= 4) notify(e, `🩹 Hello Health: ${e.name} reported strong pain (${level} of 5) in the ${region.en.toLowerCase()}. Please check on them.`, { severity: 'high', kind: 'pain' });
   res.json({ ok: true });
@@ -79,7 +90,8 @@ router.post('/elder/:id/exercise', elderAuth, limit(30), (req, res) => {
   const e = req.elder;
   const stopped = ['dizzy', 'pain', 'breathless', 'tired'].includes(req.body.stoppedReason) ? req.body.stoppedReason : '';
   const minutes = Math.min(30, Math.max(0, Math.round(Number(req.body.minutes)) || 0));
-  e.exercise.push({ id: newId(), at: new Date().toISOString(), date: dayKey(new Date()), minutes, source: 'app', ...(stopped ? { stoppedReason: stopped } : {}) });
+  const when = stampOf(req);
+  e.exercise.push({ id: newId(), at: when.toISOString(), date: dayKey(when), minutes, source: 'app', ...(stopped ? { stoppedReason: stopped } : {}) });
   save();
   if (stopped && stopped !== 'tired') {
     const word = { dizzy: 'dizzy', pain: 'in pain', breathless: 'short of breath' }[stopped];
@@ -93,7 +105,9 @@ router.post('/elder/:id/sos', elderAuth, limit(6), async (req, res) => {
   const lat = Number(req.body.lat);
   const lon = Number(req.body.lon);
   const where = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `\nLocation: https://maps.google.com/?q=${lat.toFixed(5)},${lon.toFixed(5)}` : '';
-  await notify(e, `🆘 URGENT: ${e.name} pressed the help button. Please call them now. If you cannot reach them, call 108.${where}`, { severity: 'urgent', kind: 'sos' });
+  const ago = Math.round((Date.now() - stampOf(req).getTime()) / 60000);
+  const late = ago >= 2 ? `\n(Pressed ${ago} minutes ago. The phone had no internet until now.)` : '';
+  await notify(e, `🆘 URGENT: ${e.name} pressed the help button. Please call them now. If you cannot reach them, call 108.${where}${late}`, { severity: 'urgent', kind: 'sos' });
   res.json({ ok: true });
 });
 

@@ -147,3 +147,8 @@ body { background: linear-gradient(180deg, #eaf6f4 0, #f4f8fa 320px); min-height
 .coachmsg { margin-top: 8px; padding: 8px 12px; border-radius: 14px; font-weight: 700; text-align: center; background: #eef2f6; color: #334155; }
 .coachmsg.ok { background: #e3f6ea; color: #14633a; }
 .coachmsg.warn { background: #fff3dd; color: #8a4b0f; font-size: 1.1rem; }
+
+/* No-internet strip, and the language buttons in Settings */
+.offbar { margin: 0 0 12px; padding: 12px 16px; border-radius: 14px; background: #fff3d6; border: 2px solid #f2a03d; color: #5a3b00; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.langlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.langlist button { width: 100%; }

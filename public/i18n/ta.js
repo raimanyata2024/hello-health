@@ -1,5 +1,14 @@
 // Tamil (தமிழ்) for the elder screens. Written by the team's AI assistant: have a Tamil speaker read it before real use.
 I18N.tr.ta = {
+  "No internet. Showing your saved information.": "இணையம் இல்லை. நீங்கள் சேமித்த தகவல் காட்டப்படுகிறது.",
+  "Saved on this phone: {0}. They will be sent when the internet is back.": "இந்த போனில் {0} பதில்கள் சேமிக்கப்பட்டுள்ளன. இணையம் வந்ததும் அனுப்பப்படும்.",
+  "Your saved answers were sent.": "சேமித்த பதில்கள் அனுப்பப்பட்டன.",
+  "This needs the internet. Please try again later.": "இதற்கு இணையம் தேவை. சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.",
+  "No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:": "இணையம் இல்லை. உங்கள் உதவிக் கோரிக்கை சேமிக்கப்பட்டது, இணையம் வந்ததும் குடும்பத்துக்கு அனுப்பப்படும். இப்போதே அழையுங்கள்:",
+  "The message could not be sent. Please call now:": "செய்தி அனுப்ப முடியவில்லை. இப்போதே அழையுங்கள்:",
+  "Install on this phone": "இந்த போனில் ஆப் போல வைத்துக்கொள்ளுங்கள்",
+  "It also opens without internet.": "இணையம் இல்லாமலும் திறக்கும்.",
+  "Install": "ஆப்பை நிறுவுங்கள்",
   'How it changed over time': 'காலப்போக்கில் எப்படி மாறியது',
   '# to ask the doctor about': 'மருத்துவரிடம் கேட்க வேண்டியவை #', 'all in the usual range': 'எல்லாம் இயல்பான வரம்பில்',
   '🔊 Read aloud': '🔊 கேளுங்கள்', 'Need Help? Call Us': 'உதவி வேண்டுமா? இங்கே அழுத்துங்கள்', Back: 'பின்னால்', 'My Health Home': 'என் ஆரோக்கிய முகப்பு', am: 'AM', pm: 'PM',

@@ -12,11 +12,11 @@ const EX_TEXT = {
 };
 
 // Runs the routine inside `box`. `send(reason, minutes)` reports to the server. `onDone()` returns to the app.
-async function runExercise(box, { level, lang, send, onDone }) {
+async function runExercise(box, { level, plan, lang, send, onDone }) {
   const X = I18N.part('ex', lang, EX_TEXT);
   const CH = I18N.part('cheers', lang, CHEERS);
   let routine;
-  try { routine = await api(`/api/exercises?level=${level}&lang=${lang}`); } catch (e) { box.replaceChildren(el('p', { className: 'empty', textContent: e.message })); return () => {}; }
+  try { routine = await api(`/api/exercises?level=${level}&lang=${lang}${plan?.add?.length ? `&add=${plan.add.join(',')}` : ''}${plan?.remove?.length ? `&remove=${plan.remove.join(',')}` : ''}`); } catch (e) { box.replaceChildren(el('p', { className: 'empty', textContent: e.message })); return () => {}; }
   const total = routine.seconds;
   let idx = 0; let left = 0; let spent = 0; let paused = false; let timer = null; let lineAt = 0; let dead = false; let cheered = [false, false]; let cheerN = Math.floor(Math.random() * 6);
   let wantCam = false; let camOff = false; let coach = null; const hold = {}; const CU = I18N.part('coachUi', lang, COACH_UI);

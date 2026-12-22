@@ -1,5 +1,14 @@
 // Marathi (मराठी) for the elder screens. Written by the team's AI assistant: have a Marathi speaker read it before real use.
 I18N.tr.mr = {
+  "No internet. Showing your saved information.": "इंटरनेट नाही. तुमची सेव्ह केलेली माहिती दिसत आहे.",
+  "Saved on this phone: {0}. They will be sent when the internet is back.": "या फोनमध्ये {0} उत्तरं सेव्ह आहेत. इंटरनेट येताच पाठवली जातील.",
+  "Your saved answers were sent.": "सेव्ह केलेली उत्तरं पाठवली गेली.",
+  "This needs the internet. Please try again later.": "यासाठी इंटरनेट लागतं. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+  "No internet. Your request is saved and goes to your family as soon as the internet is back. Please call now:": "इंटरनेट नाही. तुमची मदतीची विनंती सेव्ह आहे, इंटरनेट येताच कुटुंबाला पाठवली जाईल. आत्ता फोन करा:",
+  "The message could not be sent. Please call now:": "निरोप जाऊ शकला नाही. आत्ता फोन करा:",
+  "Install on this phone": "या फोनवर अ‍ॅपसारखं ठेवा",
+  "It also opens without internet.": "इंटरनेटशिवायही उघडेल.",
+  "Install": "अ‍ॅप लावा",
   'How it changed over time': 'वेळेनुसार कसा बदल झाला',
   '# to ask the doctor about': '# गोष्टी डॉक्टरांना विचारायच्या आहेत', 'all in the usual range': 'सर्व नेहमीच्या मर्यादेत',
   '🔊 Read aloud': '🔊 ऐका', 'Need Help? Call Us': 'मदत हवी? इथे दाबा', Back: 'मागे', 'My Health Home': 'माझ्या आरोग्याचं होम', am: 'AM', pm: 'PM',

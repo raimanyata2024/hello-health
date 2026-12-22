@@ -59,7 +59,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ligh
 
 // ---- navigation ----
 const MONITOR = ['dashboard', 'today', 'schedule', 'inbox'];
-const PATIENT = ['overview', 'labs', 'meds', 'vitals', 'careplan', 'messages'];
+const PATIENT = ['overview', 'labs', 'rx', 'meds', 'vitals', 'careplan', 'messages'];
 function showTab(name) {
   if (!$(`tab-${name}`)) name = 'dashboard';
   if (MONITOR.includes(name) || PATIENT.includes(name)) lastMonitor = name;
@@ -75,6 +75,8 @@ function showTab(name) {
   if (name === 'overview') loadHistory();
   if (name === 'consult') loadConsult();
   if (name === 'careplan') renderCarePlan();
+  if (name === 'rx') renderRx();
+  else if (rxFig) { rxFig.destroy(); rxFig = null; }
 }
 document.querySelectorAll('.nav[data-tab]').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
 document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => showTab(b.dataset.go); });
@@ -93,7 +95,7 @@ let fill = null;
 function pick(id, tab, f) {
   elderId = id;
   sessionStorage.setItem('elder', id);
-  hist = null; consult = null; sig = {};
+  hist = null; consult = null; sig = {}; rxDirty = false; rxEx = null;
   fill = f || null;
   return refresh().then(() => {
     if (tab) showTab(tab);
@@ -795,6 +797,236 @@ function prescriptionCard() {
 }
 function msg2(node, text, ok = true) { node.textContent = text; node.className = `status${ok ? ' ok' : ' bad'}`; }
 
+// ---- Prescription: how the patient is doing, then medicines and exercises written together ----
+// New patient (no medicines yet): write the first prescription. Existing patient: the same page updates what is there.
+let rxDirty = false; // the doctor has typed something not saved yet: do not redraw over it
+let rxEx = null; // exercise choices: { level, base, library, add: Set, remove: Set, saved }
+let rxFig = null; // the one animated figure that previews a movement
+let rxList = null; // the medicine rows on the page
+let rxNote = ''; // result of the last save, kept across the redraw that follows it
+const MOTION = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const RX_LEVEL = { ok: ['Steady', 'ok'], watch: ['Keep an eye', 'warn'], high: ['Needs attention', 'bad'] };
+const MOOD_FACE = ['', '😞', '😕', '😐', '🙂', '😄'];
+
+// A number that counts up to its value (or just shows it, when the person prefers less motion).
+function countUp(node, to, suffix = '') {
+  if (to === null || to === undefined) { node.textContent = '–'; return; }
+  if (!MOTION()) { node.textContent = `${to}${suffix}`; return; }
+  const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 900); node.textContent = `${Math.round(to * (1 - (1 - k) ** 3))}${suffix}`; if (k < 1 && node.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function rxRing(label, value, shown, color) {
+  const r = 30; const c = 2 * Math.PI * r;
+  const fg = svg('circle', { class: 'fg', cx: 36, cy: 36, r, 'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': c.toFixed(1), style: `--c:${color}` });
+  const num = el('b', { textContent: '–' });
+  const box = el('div', { className: 'rx-rc' }, el('div', { className: 'rx-ring' }, svg('svg', { viewBox: '0 0 72 72', 'aria-hidden': 'true' }, svg('circle', { class: 'bg', cx: 36, cy: 36, r }), fg), num), el('span', { textContent: label }));
+  setTimeout(() => { if (value !== null) fg.setAttribute('stroke-dashoffset', (c * (1 - Math.min(1, Math.max(0, value)))).toFixed(1)); }, 60);
+  if (typeof shown === 'number') countUp(num, shown); else num.textContent = shown ?? '–';
+  return box;
+}
+function rxEcg() {
+  const beat = 'h40 l6 -5 l6 5 h14 l5 5 l7 -30 l8 50 l6 -25 h14 l9 -9 l9 9';
+  const d = `M0 32 ${beat} ${beat} ${beat} ${beat} h104`;
+  return el('div', { className: 'rx-ecg', 'aria-hidden': 'true' }, svg('svg', { viewBox: '0 0 600 64', preserveAspectRatio: 'none' }, svg('path', { class: 'ghost', d }), svg('path', { class: 'beat', d, pathLength: 600 })));
+}
+function renderRxPulse() {
+  const e = S.elder; const st = S.stats; const snap = st.snapshot; const [word, tone] = RX_LEVEL[snap.overall] || RX_LEVEL.ok;
+  const box = $('rxPulse');
+  box.className = `card rx-pulse ${snap.overall}`;
+  const taken = snap.meds.total ? Math.round((100 * snap.meds.taken) / snap.meds.total) : null;
+  const lastBp = st.vitals.bp[st.vitals.bp.length - 1]; const lastSugar = st.vitals.sugar[st.vitals.sugar.length - 1];
+  const conds = e.profile.conditions ? e.profile.conditions.split(',').map((c) => c.trim()).filter(Boolean) : [];
+  const vit = (label, v, text) => el('div', { className: `rx-vit ${v ? (v.out ? 'bad' : 'ok') : ''}` }, el('span', { textContent: label }), el('b', { textContent: v ? text : 'No reading yet' }), v ? badge(v.out ? 'bad' : 'ok', v.out ? 'Outside the limits' : 'In range') : null);
+  const weekCol = (d, i) => {
+    const bar = el('i', { className: 'bar', style: `--c:${d.meds === null ? '#d6dee7' : d.meds >= 80 ? '#3fb76a' : d.meds >= 50 ? '#f0a53a' : '#e5534b'}` });
+    setTimeout(() => { bar.style.height = `${d.meds === null ? 6 : Math.max(8, d.meds)}%`; }, 80 + i * 70);
+    return el('div', { className: 'rx-wd', title: `${ddDay(d.day)}: ${d.meds === null ? 'no reminders' : `${d.meds}% of medicines taken`}${d.exercise ? `, exercise ${d.exercise} min` : ''}` }, el('div', { className: 'barbox' }, bar), el('span', { className: 'face', textContent: d.mood ? MOOD_FACE[Math.round(d.mood)] : '·' }), el('small', { textContent: ddDay(d.day) }));
+  };
+  box.replaceChildren(
+    el('div', { className: 'rx-top' },
+      el('div', { className: 'rx-who' }, el('span', { className: 'avatar', textContent: initial(e.name) }), el('div', {}, el('b', { textContent: e.name }), el('small', { textContent: [e.age ? `${e.age} years` : '', e.town].filter(Boolean).join(' · ') || 'Patient summary' }))),
+      el('div', { className: 'rx-status' }, el('span', { className: 'rx-live', 'aria-hidden': 'true' }), badge(tone, word)),
+      rxEcg()),
+    el('div', { className: 'rx-rings' },
+      rxRing('Medicines today', taken === null ? null : taken / 100, snap.meds.total ? `${snap.meds.taken}/${snap.meds.total}` : '–', '#15803d'),
+      rxRing('Mood today', snap.mood ? snap.mood / 5 : null, snap.mood ? MOOD_FACE[snap.mood] : '–', '#f2a03d'),
+      rxRing('Exercise this week', Math.min(1, snap.exercise.days / 5), `${snap.exercise.days}/5`, '#0a84c6'),
+      rxRing('Body score', st.score.body.score === null ? null : st.score.body.score / 100, st.score.body.score, '#0f766e'),
+      rxRing('Mind score', st.score.mind.score === null ? null : st.score.mind.score / 100, st.score.mind.score, '#7c3aed')),
+    el('div', { className: 'rx-mid' },
+      el('div', {}, el('h3', { textContent: 'Conditions' }),
+        el('div', { className: 'rx-pop' }, ...(conds.length ? conds : ['None written yet']).map((c, i) => { const b = badge(conds.length ? 'info' : '', c); b.style.setProperty('--i', i); return b; }), ...(e.profile.allergies ? [(() => { const b = badge('warn', `Allergies: ${e.profile.allergies}`); b.style.setProperty('--i', conds.length); return b; })()] : []))),
+      el('div', {}, el('h3', { textContent: 'Latest readings' }), el('div', { className: 'rx-vits' }, vit('Blood pressure', lastBp, lastBp ? `${lastBp.sys}/${lastBp.dia}` : ''), vit('Sugar', lastSugar, lastSugar ? `${lastSugar.value} mg/dL` : ''))),
+      el('div', {}, el('h3', { textContent: 'Needs your eye' }), st.attention.reasons.length ? el('ul', { className: 'rx-why' }, ...st.attention.reasons.map((r, i) => { const li = el('li', { textContent: r.en }); li.style.setProperty('--i', i); return li; })) : el('p', { className: 'hint', textContent: 'Nothing to flag this week.' }))),
+    el('div', { className: 'rx-weekbox' }, el('h3', { textContent: 'Last 7 days · medicines taken, with the mood of each day' }), el('div', { className: 'rx-week' }, ...snap.week.map(weekCol))));
+}
+
+// ---- medicines ----
+function rxChanges() {
+  const rows = readMeds(rxList).filter((x) => x.name.trim());
+  return { rows, d: medDiff(S.elder.meds, rows) };
+}
+const exSig = (x) => JSON.stringify([x.level, [...x.add].sort(), [...x.remove].sort()]);
+const exDirty = () => rxEx && exSig(rxEx) !== exSig(rxEx.saved);
+function rxTouched() {
+  const { d } = rxChanges();
+  rxDirty = Boolean(d.added.length || d.changed.length || d.stopped.length || exDirty());
+  if (rxDirty) rxNote = '';
+  paintRxSave();
+}
+function renderRxMeds() {
+  const e = S.elder; const isNew = !e.meds.length;
+  const dupes = el('div', { className: 'notice-list' });
+  const msgBox = el('p', { className: 'status', role: 'status' });
+  const file = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+  rxList = el('div');
+  rxList.replaceChildren(...(isNew ? [medRow()] : e.meds.map(medRow)));
+  dupes.replaceChildren(...dupeNotes(S.stats.duplicates));
+  rxList.addEventListener('input', rxTouched);
+  rxList.addEventListener('change', rxTouched);
+  rxList.addEventListener('click', () => setTimeout(rxTouched, 0));
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return;
+    msg2(msgBox, 'Reading the prescription…');
+    try {
+      const { medicines, duplicates } = await sendPhoto(`/api/prescription?elder=${elderId}`, f);
+      if (!medicines.length) throw new Error('No medicines found in this photo');
+      const have = readMeds(rxList).filter((x) => x.name), names = new Set(have.map(medKey));
+      rxList.replaceChildren(...[...have, ...medicines.filter((x) => !names.has(medKey(x)))].map(medRow));
+      dupes.replaceChildren(...dupeNotes(duplicates));
+      msg2(msgBox, `Added ${medicines.length} draft line${medicines.length > 1 ? 's' : ''}. Check them against the paper before you save.`);
+      rxTouched();
+    } catch (err) { msg2(msgBox, err.message, false); }
+    file.value = '';
+  };
+  $('rxMeds').replaceChildren(
+    el('div', { className: 'card-head' }, el('div', {}, el('h2', {}, icon('pill'), isNew ? 'First prescription' : 'Medicines'), el('p', { textContent: isNew ? 'Add each medicine with its dose, times and what it is for in simple words.' : 'Change a dose or time, add a new medicine, or take one out. Changes show below before you save.' })),
+      el('div', { className: 'btn-row' }, el('button', { className: 'btn ghost sm', type: 'button', onclick: () => file.click() }, icon('camera', 15), 'From a photo'), file)),
+    dupes, rxList, el('div', { className: 'btn-row' }, el('button', { className: 'btn ghost sm', type: 'button', onclick: () => { rxList.append(medRow()); rxTouched(); } }, icon('plus', 15), 'Add medicine')), msgBox);
+}
+
+// ---- exercises ----
+const exName = (id) => rxEx.library.find((x) => x.id === id)?.name.en || id;
+const isBreath = (x) => x.seconds === 60;
+const baseMid = () => rxEx.base.filter((x) => !isBreath(x));
+const inRoutine = () => {
+  const mid = baseMid().filter((x) => !rxEx.remove.has(x.id)).map((x) => x.id);
+  for (const id of rxEx.add) if (!mid.includes(id) && mid.length < 9) mid.push(id);
+  return mid;
+};
+function setIn(id, on) {
+  const base = baseMid().some((x) => x.id === id);
+  if (on) { rxEx.remove.delete(id); if (!base) rxEx.add.add(id); } else { rxEx.add.delete(id); if (base) rxEx.remove.add(id); }
+  rxTouched(); drawRxEx();
+}
+async function loadRxEx(level) {
+  const id = elderId;
+  const d = await get(`/api/elders/${id}/exercise-plan${level ? `?level=${level}` : ''}`);
+  if (id !== elderId) return;
+  const saved = { level: S.elder.level, add: new Set(d.plan.add), remove: new Set(d.plan.remove) };
+  rxEx = level && rxEx ? { ...rxEx, level: d.level, base: d.base, library: d.library } : { level: d.level, base: d.base, library: d.library, add: new Set(d.plan.add), remove: new Set(d.plan.remove), saved };
+}
+function preview(id) {
+  if (!rxFig) return;
+  rxFig.set(id, 80);
+  $('rxFigName').textContent = exName(id);
+}
+function drawRxEx() {
+  if (!rxEx) return;
+  if (rxFig) { rxFig.destroy(); rxFig = null; }
+  const cur = inRoutine(); const out = baseMid().filter((x) => rxEx.remove.has(x.id));
+  const free = rxEx.library.filter((x) => !cur.includes(x.id));
+  const full = cur.length >= 9;
+  const figBox = el('div', { className: 'rx-fig' });
+  const minutes = Math.round((120 + cur.length * 80) / 60);
+  const step = (id, i) => {
+    const added = rxEx.add.has(id);
+    return el('div', { className: 'rx-ex' },
+      el('span', { className: 'n', textContent: i + 1 }),
+      el('button', { className: 'name', type: 'button', onclick: () => preview(id) }, exName(id), added ? badge('accent', 'Added by you') : null),
+      el('button', { className: 'btn ghost sm', type: 'button', 'aria-label': `Take out ${exName(id)}`, onclick: () => setIn(id, false) }, icon('x', 14), 'Take out'));
+  };
+  $('rxEx').replaceChildren(
+    el('div', { className: 'card-head' }, el('div', {}, el('h2', {}, icon('dumbbell'), 'Daily exercises'), el('p', { textContent: 'Take movements out or put others in. Breathing stays at the start and the end. Press a name to watch it.' }))),
+    segmented([{ value: 'seated', label: 'Seated' }, { value: 'standing', label: 'Standing with a chair' }], rxEx.level, async (v) => { rxEx.level = v; await loadRxEx(v); rxTouched(); drawRxEx(); }, 'Level'),
+    cur.some((id) => rxEx.library.find((x) => x.id === id)?.level === 'standing') && rxEx.level === 'seated' ? el('div', { className: 'notice warn' }, icon('alert', 20), el('div', {}, el('b', { textContent: 'This patient is set to seated' }), el('span', { className: 't', textContent: 'A standing movement is in the routine. The patient will be asked to stand and hold a chair. Choose “Standing with a chair” if that is safe for them.' }))) : null,
+    el('div', { className: 'rx-expane' },
+      el('div', { className: 'rx-figwrap' }, figBox, el('small', { id: 'rxFigName', textContent: 'Press an exercise to watch it' })),
+      el('div', { className: 'rx-exlist' },
+        el('div', { className: 'rx-ex fixed' }, el('span', { className: 'n', textContent: '•' }), el('span', { className: 'name', textContent: 'Deep breathing (start)' })),
+        ...cur.map(step),
+        el('div', { className: 'rx-ex fixed' }, el('span', { className: 'n', textContent: '•' }), el('span', { className: 'name', textContent: 'Deep breathing (finish)' })),
+        el('p', { className: 'hint', textContent: `About ${minutes} minutes today. The mix still changes day by day; what you take out stays out and what you add stays in.` }))),
+    out.length ? el('div', { className: 'rx-out' }, el('h3', { textContent: 'Taken out' }), el('div', { className: 'rx-chips' }, ...out.map((x) => el('button', { className: 'rx-chip off', type: 'button', onclick: () => setIn(x.id, true) }, icon('plus', 13), x.name.en)))) : null,
+    el('div', { className: 'rx-out' }, el('h3', { textContent: full ? 'The routine is full. Take one out to add another.' : 'Add an exercise' }), el('div', { className: 'rx-chips' }, ...free.map((x) => el('button', { className: 'rx-chip', type: 'button', disabled: full, title: x.level === 'standing' ? 'Standing, holding a chair' : 'Seated', onclick: () => setIn(x.id, true), onmouseenter: () => preview(x.id) }, icon('plus', 13), x.name.en, el('small', { textContent: x.level === 'standing' ? ' standing' : ' seated' }))))));
+  rxFig = createFigure(figBox, { id: cur[0] || 'arms-up', secs: 80 });
+  if (cur[0]) $('rxFigName').textContent = exName(cur[0]);
+}
+async function renderRxEx() {
+  if (!rxEx) { try { await loadRxEx(); } catch (err) { $('rxEx').replaceChildren(empty(err.message, 'info')); return; } }
+  drawRxEx();
+}
+
+// ---- save ----
+function exWords() {
+  const s = rxEx.saved; const bits = [];
+  const cur = new Set(inRoutine());
+  const was = new Set(baseMid().filter((x) => !s.remove.has(x.id)).map((x) => x.id)); for (const id of s.add) was.add(id);
+  const added = [...cur].filter((id) => !was.has(id)); const gone = [...was].filter((id) => !cur.has(id));
+  if (added.length) bits.push(`added ${added.map(exName).join(', ')}`);
+  if (gone.length) bits.push(`taken out ${gone.map(exName).join(', ')}`);
+  if (rxEx.level !== s.level) bits.push(`now ${rxEx.level === 'standing' ? 'standing with a chair' : 'seated'}`);
+  return bits.length ? `Exercises: ${bits.join('; ')}.` : '';
+}
+let rxTell = true;
+function paintRxSave() {
+  if (!S || !rxList) return;
+  const { d } = rxChanges();
+  const chips = [...d.added.map((m) => badge('ok', `+ ${m.name}`)), ...d.changed.map((m) => badge('info', `~ ${m.name}`)), ...d.stopped.map((m) => badge('bad', `− ${m.name}`))];
+  if (rxEx && exDirty()) chips.push(badge('accent', `Exercises: ${exWords().replace(/^Exercises: /, '').replace(/\.$/, '') || 'changed'}`));
+  const tell = el('input', { type: 'checkbox', checked: rxTell, onchange: () => { rxTell = tell.checked; } });
+  const stamp = rxNote ? el('p', { className: 'status ok rx-stamp', role: 'status' }, icon('check', 16), rxNote) : null;
+  $('rxSave').replaceChildren(
+    el('div', { className: 'rx-changes' }, el('b', { textContent: chips.length ? 'Ready to save' : 'No changes yet' }), el('div', { className: 'rx-chips' }, ...(chips.length ? chips : [el('span', { className: 'hint', textContent: 'Change a medicine or an exercise and it shows here.' })]))),
+    el('label', { className: 'check' }, tell, el('span', { textContent: 'Tell the family what changed' })),
+    el('p', { className: 'hint', textContent: goesText(familyOf(S.elder), S.elder.demo) }),
+    el('div', { className: 'btn-row' }, el('button', { className: 'btn', type: 'button', disabled: !chips.length, onclick: saveRx }, icon('check', 16), S.elder.meds.length ? 'Update prescription' : 'Save prescription')),
+    stamp);
+}
+async function saveRx() {
+  const { rows, d } = rxChanges();
+  const parts = [];
+  try {
+    if (d.added.length || d.changed.length || d.stopped.length) {
+      await post(`/api/elders/${elderId}/schedule`, { meds: rows }, 'PUT');
+      parts.push(...[d.added.length && `Started: ${d.added.map(medLine).join('; ')}.`, d.changed.length && `Changed: ${d.changed.map(medLine).join('; ')}.`, d.stopped.length && `Stopped: ${d.stopped.map((x) => x.name).join(', ')}.`].filter(Boolean));
+    }
+    if (exDirty()) {
+      const words = exWords();
+      await post(`/api/elders/${elderId}/exercise-plan`, { level: rxEx.level, add: [...rxEx.add], remove: [...rxEx.remove] }, 'PUT');
+      if (words) parts.push(words);
+    }
+    let sent = '';
+    if (rxTell && parts.length) { const r = await post(`/api/elders/${elderId}/messages`, { text: `Prescription update from the doctor. ${parts.join(' ')}` }); sent = ` ${sentText(r)}`; }
+    rxNote = `Saved. ${parts.join(' ')}${sent}`;
+    rxDirty = false; rxEx = null;
+    await reload();
+  } catch (err) { rxNote = ''; paintRxSave(); $('rxSave').append(el('p', { className: 'status bad', role: 'status', textContent: err.message })); }
+}
+
+function renderRx() {
+  if (!S || !$('tab-rx').classList.contains('on')) return;
+  const e = S.elder;
+  const last = e.medLog[e.medLog.length - 1];
+  $('rxMode').replaceChildren(e.meds.length ? el('span', { className: 'rx-mode old' }, icon('clipboard', 16), `Existing patient · ${e.meds.length} medicine${e.meds.length > 1 ? 's' : ''}${last ? ` · last changed ${ago(last.at)}` : ''}`) : el('span', { className: 'rx-mode new' }, icon('plus', 16), 'New patient · no prescription yet'));
+  renderRxPulse();
+  if (rxDirty) return; // keep what the doctor is typing
+  renderRxMeds();
+  paintRxSave();
+  renderRxEx().then(paintRxSave);
+}
+
 // ---- consultation: one page for the patient in front of the doctor ----
 const stat = (label, value, cls = '', sub = '') => el('div', { className: `stat ${cls}` }, el('b', { textContent: value }), el('span', { textContent: label }), sub ? el('small', { textContent: sub }) : null);
 const today10 = () => new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
@@ -935,6 +1167,7 @@ async function load() {
   }
   if (changed('msgs', [e.messages, e.questions, e.contacts])) renderMessages();
   if (changed('plan', [e.followups, e.instructions, e.contacts, S.labs, S.stats.attention.reasons])) renderCarePlan();
+  if (changed('rx', [e.meds, e.medLog, e.exercisePlan, e.level, e.profile, S.stats.attention, S.stats.score, S.stats.snapshot, S.stats.vitals])) renderRx();
   if (changed('over', [S.stats.score, S.labs, e.questions, e.instructions, e.followups])) renderOverview();
 }
 

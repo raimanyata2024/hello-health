@@ -199,6 +199,8 @@ SAFETY.md PILOT.md PITCH.md DEMO.md
 - [ ] A managed database and individual accounts instead of a data file and shared PINs
 - [ ] An Indian phone provider and a keypad-first call to bring the cost per person down
 - [x] Bengali, Marathi, Telugu, Tamil and Gujarati added (calls, exercise, elder screens); a native-speaker review of every sentence is still to do
+- [x] Offline mode: installable, opens with no internet, saves answers and sends them later
+- [x] Doctor's prescription page: animated patient summary, first prescription or update, exercises added or taken out
 - [ ] More languages beyond these seven, and the family and doctor screens in them
 
 ## Documentation

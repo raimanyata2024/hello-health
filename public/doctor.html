@@ -24,6 +24,7 @@
       <div class="side-label">This patient</div>
       <button class="nav" data-tab="overview"><i data-i="activity"></i>Overview</button>
       <button class="nav" data-tab="labs"><i data-i="flask"></i>Reports <span class="count" id="pendingBadge" hidden></span></button>
+      <button class="nav" data-tab="rx"><i data-i="clipboard"></i>Prescription</button>
       <button class="nav" data-tab="meds"><i data-i="pill"></i>Medicines</button>
       <button class="nav" data-tab="vitals"><i data-i="pulse"></i>Vitals and limits</button>
       <button class="nav" data-tab="careplan"><i data-i="clipboard"></i>Care plan</button>
@@ -162,6 +163,18 @@
         </div>
       </section>
 
+      <section id="tab-rx" class="tab">
+        <div class="page-head"><div><h1>Prescription</h1><p>See how the patient is doing, then write the first prescription or update the current one: medicines and daily exercises together.</p></div><span id="rxMode"></span></div>
+        <div class="stack">
+          <div class="card rx-pulse" id="rxPulse"></div>
+          <div class="rx-cols">
+            <div class="card" id="rxMeds"></div>
+            <div class="card" id="rxEx"></div>
+          </div>
+          <div class="card rx-save" id="rxSave"></div>
+        </div>
+      </section>
+
       <section id="tab-meds" class="tab">
         <div class="page-head"><div><h1>Medicines and purposes</h1><p>Write what each medicine is for in simple words. It is shown to the patient and read out in the call. Salt names let the portal spot two medicines that may overlap.</p></div>
           <div class="btn-row"><label class="btn" for="photo"><i data-i="camera" data-s="16"></i>Upload a prescription photo</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden></div></div>
@@ -259,6 +272,7 @@
 <script src="common.js"></script>
 <script src="reports.js"></script>
 <script src="charts.js"></script>
+<script src="figure.js"></script>
 <script src="dash.js"></script>
 <script src="doctor.js"></script>
 </body>
