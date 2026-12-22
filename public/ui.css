@@ -151,7 +151,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
 .side .avatar { background: rgba(255, 255, 255, .15); color: #fff; }
 .avatar.lg { width: 58px; height: 58px; font-size: 22px; }
 .main { min-width: 0; }
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 12px 32px; background: rgba(243, 246, 249, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; row-gap: 8px; align-items: center; gap: 14px; padding: 12px 32px; background: rgba(243, 246, 249, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .topbar .menu { display: none; }
 .person { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; padding: 4px 6px 4px 6px; min-width: 0; }
 .person .avatar { width: 30px; height: 30px; font-size: 13px; }
@@ -216,7 +216,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
 svg.trend { width: 100%; height: auto; max-width: 560px; display: block; }
 svg.trend .grid { stroke: #e9eef3; stroke-width: 1; }
 svg.trend .ref { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
-svg.trend .tick, svg.trend .reflabel { font-size: 10px; fill: #6a7b8d; font-family: var(--font); }
+svg.trend .tick, svg.trend .reflabel { font-size: 11px; fill: #6a7b8d; font-family: var(--font); }
 .trendbox { margin: 8px 0 18px; } .trendbox strong { font-size: 13.5px; }
 
 /* ---------- lab bars ---------- */
@@ -619,3 +619,17 @@ ul.plain { margin: 0; padding-left: 18px; color: var(--ink-2); display: grid; ga
 
 .only-print { display: none; }
 @media print { .only-print { display: block !important; } }
+
+/* ---------- responsive polish: every page fits phone, tablet and laptop ---------- */
+/* Touch screens and small windows: every control gets a finger-sized hit area (about 44px) without changing how it looks. */
+@media (pointer: coarse), (max-width: 720px) {
+  .hh-panel .ph button.lnk, .hh-panel .ph a { padding: 12px 6px; margin: -12px -6px; }
+  button.ghost.small, a.ghost.small { min-height: 40px; }
+  .fb-star { min-width: 44px; min-height: 44px; font-size: 28px; }
+  .dd-hrow { min-height: 40px; }
+  input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+  .seg button { min-height: 40px; }
+}
+/* Long words and numbers never push a page wider than the screen. */
+main, .page, .card, .hh-panel { min-width: 0; overflow-wrap: break-word; }
+img, video { max-width: 100%; }
