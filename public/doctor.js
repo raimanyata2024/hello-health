@@ -23,7 +23,7 @@ const typing = (box) => box.contains(document.activeElement) && ['INPUT', 'TEXTA
 
 // ---- small formatters ----
 const clock = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-const dayName = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+const dayName = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
 const dayLabel = (d) => { const t = D?.today || new Date().toISOString().slice(0, 10); const diff = Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${t}T12:00:00Z`)) / 86_400_000); return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : dayName(d); };
 const ago = (iso) => { const n = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 const TYPE_TONE = { visit: 'info', review: 'accent', test: 'violet' };
@@ -466,7 +466,7 @@ function renderToday() {
   const h = new Date().getHours();
   $('greet').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${D.doctor.name}`;
   const c = D.counts;
-  $('todaySub').textContent = [new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), `${c.reports} report${c.reports === 1 ? '' : 's'} to check`, `${c.decisions} decision${c.decisions === 1 ? '' : 's'}`, `${c.appointments} appointment${c.appointments === 1 ? '' : 's'} today`].join(' · ');
+  $('todaySub').textContent = [new Date().toLocaleDateString(uiLocale(), { weekday: 'long', day: 'numeric', month: 'long' }), `${c.reports} report${c.reports === 1 ? '' : 's'} to check`, `${c.decisions} decision${c.decisions === 1 ? '' : 's'}`, `${c.appointments} appointment${c.appointments === 1 ? '' : 's'} today`].join(' · ');
   $('emerg').replaceChildren(...D.emergencies.map((it) => el('div', { className: 'notice bad' }, icon('alert', 20),
     el('div', {}, el('b', { textContent: `Emergency · ${it.name}` }), el('span', { className: 't', textContent: `${it.title} (${when(it.at)})` })),
     el('div', { className: 'btn-row' }, el('button', { className: 'btn sm', type: 'button', onclick: () => pick(it.elderId, 'overview') }, 'Open patient'), el('button', { className: 'btn ghost sm', type: 'button', onclick: () => markReviewed(it, 'Seen') }, 'Mark reviewed')))));
@@ -588,7 +588,7 @@ const DD_COLOR = { ok: '#3f9b5a', watch: '#e29a2c', high: '#e0524a', none: '#e6d
 let ddFilter = 'all';
 const ddMedColor = (v) => (v === null || v === undefined ? DD_COLOR.none : v >= 90 ? DD_COLOR.ok : v >= 60 ? '#f2a03d' : DD_COLOR.high);
 const ddMoodColor = (m) => (!m ? DD_COLOR.none : m <= 2 ? DD_COLOR.high : m === 3 ? '#f2a03d' : DD_COLOR.ok);
-const ddDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short' });
+const ddDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short' });
 
 // A small ring: `done` of `total`.
 function ddRing(done, total, color) {
@@ -663,7 +663,7 @@ function renderDashboard() {
   if (!D) return;
   const P = D.people;
   $('dashSub').textContent = `${P.length} patient${P.length === 1 ? '' : 's'} at a glance${D.doctor?.clinic ? ` · ${D.doctor.clinic}` : ''}`;
-  $('dashDate').textContent = DASH.today('en');
+  $('dashDate').textContent = DASH.today(PL.lang);
   $('dashDoc').replaceChildren(DASH.avatar(D.doctor?.name || 'Dr', ''), el('span', {}, el('b', { textContent: D.doctor?.name || 'Doctor' })));
   $('dashDoc').firstChild.style.cssText = 'width:30px;height:30px;font-size:12px;background:#e9f0fc;color:#2a56ad';
 
@@ -1029,7 +1029,7 @@ function renderRx() {
 
 // ---- consultation: one page for the patient in front of the doctor ----
 const stat = (label, value, cls = '', sub = '') => el('div', { className: `stat ${cls}` }, el('b', { textContent: value }), el('span', { textContent: label }), sub ? el('small', { textContent: sub }) : null);
-const today10 = () => new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+const today10 = () => new Date().toLocaleDateString(uiLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 async function loadConsult() {
   if (!elderId || !S) return;
   const id = elderId;
@@ -1106,7 +1106,7 @@ function renderConsult() {
         } catch (err) { m.textContent = err.message; m.className = 'status bad'; }
       } }, icon('check', 16), 'End visit'), el('button', { className: 'btn ghost', type: 'button', onclick: () => window.print() }, icon('printer', 16), 'Print'), m))));
   $('consultBody').replaceChildren(...out);
-  if (latest.length) { renderLabs(labBox, latest, 'en', { speak: false, extra: libraryExtra }); } else labBox.append(empty('No confirmed lab report yet.', 'flask'));
+  if (latest.length) { renderLabs(labBox, latest, PL.lang, { speak: false, extra: libraryExtra }); } else labBox.append(empty('No confirmed lab report yet.', 'flask'));
   questionList(qbox);
 }
 $('printBtn').onclick = () => window.print();
@@ -1152,7 +1152,7 @@ async function load() {
   if (changed('labs', [S.pendingLabs, S.labs])) {
     const keep = [...$('labEditors').children].filter((n) => !n.classList.contains('pending'));
     $('labEditors').replaceChildren(...S.pendingLabs.map(labEditor), ...keep);
-    renderLabs($('labsBox'), S.labs, 'en', { speak: false, extra: libraryExtra, onDelete: async (lab) => { if (confirm('Delete this confirmed report?')) { await del(`/api/elders/${elderId}/labs/${lab.id}`).catch(() => {}); reload(); } } });
+    renderLabs($('labsBox'), S.labs, PL.lang, { speak: false, extra: libraryExtra, onDelete: async (lab) => { if (confirm('Delete this confirmed report?')) { await del(`/api/elders/${elderId}/labs/${lab.id}`).catch(() => {}); reload(); } } });
   }
   if (changed('meds', e.meds)) { $('meds').replaceChildren(...e.meds.map(medRow)); $('dupes').replaceChildren(...dupeNotes(S.stats.duplicates)); }
   if (changed('medlog', e.medLog)) renderMedLog();

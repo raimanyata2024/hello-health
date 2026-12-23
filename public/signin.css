@@ -1,12 +1,12 @@
 /* Sign-in page: a warm scene with the couple, green hills at the bottom, the demo above the sign-in. */
-:root { --ink: #1b2a4e; --ink-2: #46506a; --muted: #7a8398; --line: #f1e4d4; --serif: 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif; --head: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+:root { --ink: #1b2a4e; --ink-2: #46506a; --muted: #7a8398; --line: #f1e4d4; --serif: 'Playfair Display', 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Gujarati', Georgia, serif; --head: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Gujarati', system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body.signin-page { margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--head); background: linear-gradient(150deg, #fff7ec 0%, #fdeedd 55%, #fbe5cf 100%); }
 .page2 { position: relative; overflow: hidden; min-height: 100vh; }
 .sg-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(200px, 27vh, 300px); pointer-events: none; z-index: 2; }
 .sg { position: relative; max-width: 1340px; margin: 0 auto; min-height: 100vh; padding: 30px 44px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 450px; grid-template-rows: 1fr; gap: 24px; align-items: start; }
-.sg-lang { position: absolute; top: 28px; right: 44px; display: inline-flex; background: rgba(255, 255, 255, .85); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: 0 4px 14px rgba(140, 95, 40, .08); z-index: 4; }
-.sg-lang button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font: 600 15px/1 var(--head); color: var(--ink-2); cursor: pointer; }
+.sg-lang { position: absolute; top: 28px; right: 44px; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 36px); background: rgba(255, 255, 255, .85); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: 0 4px 14px rgba(140, 95, 40, .08); z-index: 4; }
+.sg-lang button { border: 0; background: transparent; padding: 8px 14px; border-radius: 999px; font: 600 15px/1.2 var(--head); color: var(--ink-2); cursor: pointer; }
 .sg-lang button[aria-pressed=true] { background: #f1ebe3; color: var(--ink); }
 
 /* left: words and the couple */
@@ -69,7 +69,7 @@ body.signin-page { margin: 0; min-height: 100vh; color: var(--ink); font-family:
   .sg-hero { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .sg { grid-template-columns: 1fr; padding: 74px 18px 130px; gap: 6px; }
+  .sg { grid-template-columns: 1fr; padding: 118px 18px 130px; gap: 6px; }
   .sg-lang { top: 18px; right: 18px; }
   .sg-hero { min-height: 0; }
   .sg-text { max-width: none; }

@@ -507,7 +507,7 @@ function renderReports(s) {
   $('pendingBadge').hidden = !s.pendingCount;
   $('pendingBadge').textContent = s.pendingCount;
   $('pendingBox').replaceChildren(...s.pendingLabs.map((l) => notice('warn', 'flask', `${l.title} (${shortDate(l.date)}) is waiting for the doctor`, 'The doctor checks the numbers in the Doctor portal. Until then nobody sees them.')));
-  renderLabs($('labsBox'), s.labs, 'en', { speak: true });
+  renderLabs($('labsBox'), s.labs, PL.lang, { speak: true });
 }
 
 function renderExercise(s) {

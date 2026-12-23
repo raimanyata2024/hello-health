@@ -1,25 +1,25 @@
 paintIcons();
 const ROLES = {
-  family: { en: { title: 'Family sign-in', label: 'Family PIN', hint: 'The PIN is set in the .env file as APP_PIN.' }, hi: { title: 'परिवार का साइन-इन', label: 'परिवार का PIN', hint: 'यह PIN .env फ़ाइल में APP_PIN नाम से है।' }, to: '/family.html', kind: 'pin' },
-  doctor: { en: { title: 'Doctor sign-in', label: 'Doctor PIN', hint: 'The PIN is set in the .env file as DOCTOR_PIN.' }, hi: { title: 'डॉक्टर का साइन-इन', label: 'डॉक्टर का PIN', hint: 'यह PIN .env फ़ाइल में DOCTOR_PIN नाम से है।' }, to: '/doctor.html', kind: 'pin' },
-  elder: { en: { title: 'Welcome! Enter your 4-digit code', label: '4-digit code', hint: 'Your family can see your code in their Care plan.' }, hi: { title: 'नमस्ते! अपना 4 अंकों का कोड डालिए', label: '4 अंकों का कोड', hint: 'आपका कोड आपके परिवार को उनके "देखभाल योजना" पेज पर दिखता है।' }, kind: 'code' },
+  family: { en: { title: 'Family sign-in', label: 'Family PIN', hint: 'The PIN is set in the .env file as APP_PIN.' }, to: '/family.html', kind: 'pin' },
+  doctor: { en: { title: 'Doctor sign-in', label: 'Doctor PIN', hint: 'The PIN is set in the .env file as DOCTOR_PIN.' }, to: '/doctor.html', kind: 'pin' },
+  elder: { en: { title: 'Welcome! Enter your 4-digit code', label: '4-digit code', hint: 'Your family can see your code in their Care plan.' }, kind: 'code' },
 };
 let role = '';
-let lang = localStorage.getItem('landLang') || 'en';
+let lang = I18N.isLang(localStorage.getItem('landLang')) ? localStorage.getItem('landLang') : 'en';
+// Words made by this script: English, or the saved language (Hindi and the rest sit in i18n/signin-lang.js).
+const t = (en) => (lang === 'en' ? en : (SG[lang] && SG[lang][en]) || en);
 let info = { ready: {}, hints: null, demo: false };
 
 function applyLang() {
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-en]').forEach((n) => { n.textContent = n.dataset[lang] || n.dataset.en; });
+  document.querySelectorAll('[data-en]').forEach((n) => { n.textContent = n.dataset[lang] || t(n.dataset.en); });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  document.getElementById('createNote').textContent = lang === 'hi'
-    ? 'खाते परिवार बनाता है: "परिवार" से साइन इन करें और "देखभाल योजना" में नया व्यक्ति जोड़ें। फिर उन्हें 4 अंकों का कोड मिलता है।'
-    : 'Accounts are made by the family: sign in as Family and add a person in Care plan. They then get a 4-digit code to sign in.';
-  document.getElementById('resumeBtn').textContent = lang === 'hi' ? 'जारी रखें' : 'Continue';
+  document.getElementById('createNote').textContent = t('Accounts are made by the family: sign in as Family and add a person in Care plan. They then get a 4-digit code to sign in.');
+  document.getElementById('resumeBtn').textContent = t('Continue');
   setResume();
   if (role) fillForm();
 }
-document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('landLang', lang); applyLang(); }; });
+document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('landLang', lang); localStorage.setItem('portalLang', lang); applyLang(); }; });
 document.getElementById('createBtn').onclick = () => { const n = document.getElementById('createNote'); n.hidden = !n.hidden; };
 
 // One click, no PIN: a sandbox that only holds the sample people.
@@ -44,10 +44,10 @@ document.querySelectorAll('[data-demo]').forEach((b) => {
 const err = (t) => { document.getElementById('err').textContent = t; };
 
 function fillForm() {
-  const c = ROLES[role], l = c[lang] || c.en;
+  const c = ROLES[role], l = { title: t(c.en.title), label: t(c.en.label), hint: t(c.en.hint) };
   document.getElementById('formTitle').textContent = l.title;
   document.getElementById('fieldLabel').textContent = l.label;
-  document.getElementById('secretHint').textContent = !info.ready[role] && c.kind === 'pin' ? (lang === 'hi' ? 'यह साइन-इन अभी तैयार नहीं है। .env फ़ाइल में इसका PIN डालें।' : 'This sign-in is not set up yet. Add its PIN to the .env file.') : l.hint;
+  document.getElementById('secretHint').textContent = !info.ready[role] && c.kind === 'pin' ? t('This sign-in is not set up yet. Add its PIN to the .env file.') : l.hint;
 }
 
 function pick(r) {
@@ -70,7 +70,7 @@ document.querySelectorAll('.sg-role').forEach((b) => { b.onclick = () => pick(b.
 document.getElementById('form').onsubmit = async (e) => {
   e.preventDefault();
   const v = document.getElementById('secret').value.trim();
-  if (!v) { err(lang === 'hi' ? 'पहले इसे भरें' : 'Please enter it first'); return; }
+  if (!v) { err(t('Please enter it first')); return; }
   const btn = document.getElementById('go');
   btn.disabled = true; err('');
   try {
@@ -91,7 +91,7 @@ const saved = getRole();
 function setResume() {
   if (!(getPin() && ROLES[saved])) return;
   document.getElementById('resume').hidden = false;
-  document.getElementById('resumeTxt').textContent = lang === 'hi' ? 'आप पहले से साइन इन हैं।' : `You are signed in as ${saved}.`;
+  document.getElementById('resumeTxt').textContent = lang === 'en' ? `You are signed in as ${saved}.` : t('You are already signed in.');
 }
 document.getElementById('resumeBtn').onclick = () => { if (ROLES[saved]) location.href = ROLES[saved].to; };
 

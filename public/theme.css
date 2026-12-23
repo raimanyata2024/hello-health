@@ -412,3 +412,7 @@ button.dd-hr { cursor: pointer; } button.dd-hr:hover { background: #fbf6ee; }
 .rx-stamp { display: flex; gap: 8px; align-items: center; animation: rxstamp .6s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes rxstamp { from { opacity: 0; transform: scale(1.25) rotate(-2deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rx-live, .rx-ecg .beat, .rx-pop > *, .rx-why li, .rx-ex, .rx-stamp { animation: none; } .rx-ring .fg, .rx-wd .bar { transition: none; } .rx-ecg .beat { stroke-dasharray: none; } }
+
+/* Language picker in the top bar of the family and doctor screens */
+.langsel { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line, #d9dee7); background: #fff; color: inherit; cursor: pointer; max-width: 120px; }
+.demo-reset { white-space: normal; text-align: center; max-width: 100%; }

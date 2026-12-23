@@ -50,9 +50,10 @@ function sendPhoto(url, file) {
   return api(url, { method: 'POST', headers: { 'x-app-pin': getPin() }, body: form });
 }
 
-const when = (iso) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const shortDate = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString([], { day: 'numeric', month: 'short' });
-const weekday = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
+const uiLocale = () => (typeof PL !== 'undefined' && PL.lang !== 'en' ? PL.bcp() : []);
+const when = (iso) => new Date(iso).toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const shortDate = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' });
+const weekday = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short' });
 
 // ---- speech (browser only; Chrome has the best Hindi) ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -224,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     again.textContent = 'Restart sample data';
     again.title = 'Puts the six sample people back to how they started. Your changes to them are lost, for everyone using the demo.';
     again.onclick = async () => {
-      if (!confirm('Put the sample people back to how they started? Changes made to them will be lost.')) return;
+      if (!confirm(typeof PL !== 'undefined' ? PL.tr('Put the sample people back to how they started? Changes made to them will be lost.') : 'Put the sample people back to how they started? Changes made to them will be lost.')) return;
       try { await post('/api/demo-reset', {}); sessionStorage.removeItem('elder'); location.reload(); } catch (e) { alert(e.message); }
     };
     bar.append(again);

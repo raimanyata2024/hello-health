@@ -7,7 +7,7 @@
 <meta name="description" content="A health companion for the body and mind of older people, that their doctor and family can see through.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f2a03d'/><path d='M16 24s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 23 14c0 5.5-7 10-7 10z' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@700;800&family=Noto+Serif+Devanagari:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Playfair+Display:wght@700;800&family=Noto+Serif+Devanagari:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="signin.css">
 </head>
@@ -34,6 +34,11 @@
     <div class="sg-lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">English</button>
       <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+      <button type="button" data-lang="bn" aria-pressed="false">বাংলা</button>
+      <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+      <button type="button" data-lang="te" aria-pressed="false">తెలుగు</button>
+      <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+      <button type="button" data-lang="gu" aria-pressed="false">ગુજરાતી</button>
     </div>
 
     <section class="sg-hero" aria-label="About Hello Health">
@@ -118,6 +123,7 @@
   </div>
 </div>
 <script src="i18n.js"></script>
+<script src="i18n/signin-lang.js"></script>
 <script src="common.js"></script>
 <script src="signin.js"></script>
 </body>
